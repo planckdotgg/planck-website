@@ -48,20 +48,20 @@ export const DOC_PAGES: DocPage[] = [
 		group: 'Getting started',
 		h1: 'Planck, documented',
 		lead: 'Install it, pair a device, stream. Then read exactly how it does that, with every number traced to a file in the repo.',
-		strip: ['v0.2.0', 'PURE GO', 'CGO_ENABLED=0', 'APACHE-2.0'],
+		strip: ['v0.2.1', 'PURE GO', 'CGO_ENABLED=0', 'APACHE-2.0'],
 		title: 'Docs · Planck',
 		description:
 			'Install Planck on macOS 14+, Windows 10/11 or Linux, build it from source with CGO_ENABLED=0, pair over LAN or Tailscale, and start streaming.',
 		og: 'docs.png',
 		ogAlt:
-			'Planck docs card: Planck, documented. Pure Go, CGO_ENABLED=0, Apache-2.0, version 0.2.0.',
+			'Planck docs card: Planck, documented. Pure Go, CGO_ENABLED=0, Apache-2.0, version 0.2.1.',
 		source: 'README.md',
 		tocDepth: 2,
 		card: {
 			eyebrow: 'DOCS / OVERVIEW',
 			title: ['Planck, documented'],
 			summary: 'Install, pair, stream, and every measured number behind it.',
-			telemetry: 'PURE GO · CGO_ENABLED=0 · APACHE-2.0 · v0.2.0',
+			telemetry: 'PURE GO · CGO_ENABLED=0 · APACHE-2.0 · v0.2.1',
 		},
 	},
 	{
