@@ -42,7 +42,8 @@ const DEFAULT_REPO = 'planckdotgg/planck';
 const MATCH: Record<Platform, { name: RegExp; ext: string[] }> = {
 	windows: {
 		name: /(^|[-_.])win(dows|64|32)?([-_.]|$)|\.exe$|\.msi$/i,
-		ext: ['.msi', '.exe', '.zip'],
+		// The .exe is the installer for people; the .msi is for managed machines.
+		ext: ['.exe', '.msi', '.zip'],
 	},
 	macos: {
 		name: /(^|[-_.])(mac(os)?|darwin|osx)([-_.]|$)|\.dmg$|\.pkg$/i,

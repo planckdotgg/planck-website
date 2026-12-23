@@ -10,18 +10,11 @@ const contents = DOC_PAGES.filter((p) => p.slug !== 'index');
 const rowDesc: Record<string, string> = {
 	architecture: 'The five stages from capture to glass, per OS, and what each package does.',
 	protocol: 'QUIC control, sealed UDP media, the 36-byte video header, FEC and rate control.',
-	benchmarks: 'Encoder, slice, pipeline and transport latency, with the rig behind every number.',
+	benchmarks:
+		'PC frame to Mac screen, then encoder, slice, pipeline and transport latency, with the rig behind every number.',
 	configuration: 'host.json, client.json, both binaries’ flags, hotkeys and the codec matrix.',
 	privacy: 'The four telemetry signals, every field they carry, and how to turn them off.',
 	troubleshooting: 'Firewalls, reserved ports, macOS permissions, GPU topology and power.',
-};
-const rowSpec: Record<string, string> = {
-	architecture: '5 STAGES · 4 VENDORS',
-	protocol: 'WIRE v1 · 1152 B',
-	benchmarks: '4 CHARTS · 1 RIG',
-	configuration: '2 FILES · 2 BINARIES',
-	privacy: '4 SIGNALS · 11 FIELDS',
-	troubleshooting: 'PORTS · PERMISSIONS',
 };
 
 const build = `CGO_ENABLED=0 go build ./cmd/planck-client ./cmd/planck-host
@@ -33,15 +26,13 @@ CGO_ENABLED=0 go test ./cmd/... ./internal/... ./pkg/...`;
 	<h2 id="contents">Contents</h2>
 	<ol class="index-list">
 		{
-			contents.map((p, i) => (
+			contents.map((p) => (
 				<li>
 					<a class="index-row" href={p.path}>
-						<span class="index-row__n">{String(i + 1).padStart(2, '0')}</span>
 						<span>
 							<span class="index-row__title">{p.label}</span>
 							<span class="index-row__desc">{rowDesc[p.slug]}</span>
 						</span>
-						<span class="index-row__spec">{rowSpec[p.slug]}</span>
 					</a>
 				</li>
 			))

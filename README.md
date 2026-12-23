@@ -46,12 +46,15 @@ bun run build     # static site in dist/
 bun run preview   # build, then serve dist/ and the Worker with wrangler on :8787
 ```
 
-`bun run og` re-renders the twelve 1200×630 PNG social cards in `public/og/`. Docs cards (and
-`/download`) are drawn from the text in `src/lib/docs.ts`; the other marketing cards draw the
-Ember Beam over a crop of the real client, `src/assets/og/client.png`. Text is converted to paths
-with fontkit from the site's own WOFF2 fonts, so no system font is involved. Run it after changing
-card text, the client, or the wordmark, and commit the output. When the client (`ClientShot`)
-changes, refresh its capture first with `bun run build && bun scripts/og/capture.ts` (needs Chrome).
+`bun run og` renders the social cards into `public/og/`. Docs cards and `/download` are drawn on a
+plain plate; the marketing cards put each page's headline over its own picture from `src/assets/`.
+Text is converted to paths, so no system font is involved. Run it after changing card text, one of
+those pictures or the wordmark, and commit the output.
+
+Every measured number on the marketing pages lives in `src/lib/measured.ts`, next to the file in
+planckdotgg/planck it comes from. `bun run chroma` renders the 4:2:0 and 4:4:4 comparison. The app
+pictures in `src/assets/ui/` are the real UI drawn by its own tests with example hosts, and
+`src/assets/footage/` is a game as a Mac received it over Planck.
 
 ## `/api/download`
 

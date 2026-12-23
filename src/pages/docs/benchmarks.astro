@@ -66,6 +66,28 @@ const encoders: {
 		p: [5.27, 5.52, 5.71],
 	},
 ];
+/** docs/perf/live-5k120-loss.md, "Present on macOS with Destiny 2 at 5K", the After rows. */
+const glass = [
+	{ run: 'Full screen', fps: 119, p50: '12.41', p99: '24.35' },
+	{
+		run: 'Full screen, another app’s window in front',
+		fps: 119,
+		p50: '12.76',
+		p99: '39.69',
+	},
+	{
+		run: 'Full screen, Metrics overlay open',
+		fps: 118,
+		p50: '12.98',
+		p99: '40.42',
+	},
+	{
+		run: 'In a 1280×800 window',
+		fps: 120,
+		p50: '15.47',
+		p99: '32.92',
+	},
+];
 const f = (v: number) => (v >= 10 ? v.toFixed(1) : v.toFixed(2));
 
 const spike = [
@@ -186,18 +208,50 @@ PLANCK_TRACE_CLIENT=client.csv planck-client -headless -connect host:41001 -dura
 <Docs slug="benchmarks">
 	<StatRail
 		stats={[
+			{ value: '12.4', unit: 'ms', label: 'PC frame to Mac screen, p50' },
 			{ value: '1.04', unit: 'ms', label: 'NVENC p50 · 1080p240 split' },
 			{ value: '0.70', unit: 'ms', label: 'First slice p50 · 8 slices' },
 			{ value: '3.08', unit: 'ms', label: 'E2E p50 · present → decoded' },
-			{ value: '0', label: 'Go allocs per datagram · raw AEAD UDP bench' },
 		]}
 	/>
+	<h2 id="glass">PC frame to Mac screen</h2>
+	<p>
+		Destiny 2’s character screen on a 5120×1440 virtual display at 120 Hz, encoded with NVENC as 10-bit
+		HEVC on the RTX 4080, sent over wired LAN and shown on the M5 Pro’s 5120×1440 display at 120 Hz.
+		Measured on 2026-11-26 with display phase lock, which shipped in 0.2.0.
+	</p>
+	<Table label="Frame to screen latency, Destiny 2 at 5120×1440 and 120 Hz">
+		<table>
+			<thead>
+				<tr>
+					<th scope="col">Run</th><th scope="col" class="num">fps</th>
+					<th scope="col" class="num">Total p50<span class="u">ms</span></th><th scope="col" class="num">Total p99</th>
+				</tr>
+			</thead>
+			<tbody>
+				{
+					glass.map((r, i) => (
+						<tr>
+							<td>{r.run}</td>
+							<td class="num">{r.fps}</td>
+							<td class:list={['num', { 'is-best': i === 0 }]}>{r.p50}</td>
+							<td class="num">{r.p99}</td>
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
+	</Table>
+	<p>
+		A window costs about 3 ms, because macOS composites it before showing it. The times come from the
+		machines’ own clocks, not a camera pointed at the screen. Source:
+		<code>docs/perf/live-5k120-loss.md</code>.
+	</p>
 	<Callout kind="caveat">
-		One rig, one commit: bigboi (Windows 11) streaming to an M5 Pro, measured on the way to
-		<code>v0.1.0</code> (<code>8a3c732</code>). Synthetic content compresses well (frames of 18 to 79 KB,
-		24 to 32 Mbps); realistic 50 to 150 Mbps game streams are not measured. Real capture is capped at
-		60 Hz because bigboi's only display is 60 Hz, so every 120 and 240 fps figure is synthetic or
-		GPU-resident.
+		The sections below are older and narrower. They were measured on the way to <code>v0.1.0</code>
+		(<code>8a3c732</code>) with a synthetic picture that compresses well (frames of 18 to 79 KB, 24 to
+		32 Mbps). Real capture was capped at 60 Hz by the host’s only display then, so every 120 and 240 fps
+		figure from here on is synthetic or GPU-resident.
 	</Callout>
 
 	<h2 id="rig">Test rig</h2>
@@ -339,10 +393,9 @@ PLANCK_TRACE_CLIENT=client.csv planck-client -headless -connect host:41001 -dura
 		</table>
 	</Table>
 	<Callout kind="warning">
-		Nothing on this page is a glass-to-glass measurement. The 3.08 ms end-to-end figure runs from the
-		host compositor's present to the client's decoded picture. Getting that picture onto a screen is
-		measured separately, at 8 to 10.3 ms p50 in a composited 120 Hz window, and glass-to-glass with the
-		GUI client presenting a live stream has never been measured.
+		The 3.08 ms end-to-end figure stops at the client's decoded picture, from the host compositor's
+		present. It leaves out drawing and the screen, so do not compare it with the
+		<a href="#glass">12.41 ms to the screen</a> above.
 	</Callout>
 
 	<h2 id="transport">Transport paths</h2>

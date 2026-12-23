@@ -1,5 +1,5 @@
-/* Docs shell. The grid sits on the nav measure (232 + 80 + 696 + 80 + 208 = 1296px), so the rail
-   starts under the wordmark and the TOC ends under the Download button. Docs stay on the dark
+/* Docs shell. The grid spans the nav's measure: the rail starts under the wordmark and the TOC
+   ends under the Download button. Docs stay on the dark
    ground: the bone band never appears here. Motion is limited to 120ms colour transitions, so
    prefers-reduced-motion needs no rules. */
 .docs {
@@ -21,8 +21,9 @@
 	display: grid;
 	grid-template-columns: var(--docs-rail) minmax(0, var(--docs-prose)) var(--docs-toc);
 	column-gap: var(--docs-gap);
+	justify-content: space-between;
 	align-items: start;
-	padding: 56px var(--nav-pad) 120px;
+	padding: 56px var(--pad) 120px;
 }
 
 .docs__rail {
@@ -64,15 +65,12 @@
 }
 .rail__label,
 .rail__chip {
-	font-family: var(--font-mono);
-	font-size: 10.5px;
-	line-height: 16px;
+	font-size: 14px;
+	line-height: 20px;
 	color: var(--text-3);
 }
 .rail__label {
 	font-weight: 500;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
 }
 .rail__chip {
 	display: inline-flex;
@@ -90,12 +88,9 @@
 }
 .rail__group-label {
 	margin-bottom: 10px;
-	font-family: var(--font-mono);
-	font-size: 11px;
-	line-height: 16px;
+	font-size: 14px;
+	line-height: 20px;
 	font-weight: 600;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
 	color: var(--text-3);
 }
 .rail__item {
@@ -105,7 +100,7 @@
 	font-size: 15px;
 	line-height: 22px;
 	font-weight: 500;
-	color: var(--muted);
+	color: var(--text-2);
 	transition: color 120ms var(--ease-out);
 }
 .rail__item:hover {
@@ -134,7 +129,7 @@
 .rail__anchors a {
 	display: block;
 	padding: 5px 0 5px 12px;
-	font-size: 13.5px;
+	font-size: 14.5px;
 	line-height: 20px;
 	color: var(--text-3);
 	transition: color 120ms var(--ease-out);
@@ -148,12 +143,9 @@
 	padding-bottom: 12px;
 	margin-bottom: 12px;
 	border-bottom: 1px solid var(--docs-rule);
-	font-family: var(--font-mono);
-	font-size: 11px;
-	line-height: 16px;
+	font-size: 14px;
+	line-height: 20px;
 	font-weight: 600;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
 	color: var(--text-3);
 }
 .toc__list {
@@ -163,14 +155,14 @@
 	position: relative;
 	display: block;
 	padding: 6px 0 6px 12px;
-	font-size: 13.5px;
+	font-size: 14.5px;
 	line-height: 20px;
 	color: var(--text-3);
 	transition: color 120ms var(--ease-out);
 }
 .toc__list .toc__h3 {
 	padding-left: 24px;
-	font-size: 12.5px;
+	font-size: 14px;
 }
 .toc__list a:hover {
 	color: var(--text-2);
@@ -191,9 +183,8 @@
 .toc__top {
 	display: inline-block;
 	margin-top: 16px;
-	font-family: var(--font-mono);
-	font-size: 11px;
-	line-height: 16px;
+	font-size: 14px;
+	line-height: 20px;
 	color: var(--text-3);
 	transition: color 120ms var(--ease-out);
 }
@@ -225,11 +216,8 @@
 	justify-content: space-between;
 	cursor: pointer;
 	list-style: none;
-	font-family: var(--font-mono);
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 500;
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
 	color: var(--text-2);
 }
 .docs-bar summary {
@@ -272,8 +260,7 @@ details[open] > summary .chev {
 }
 .toc-inline summary {
 	height: 48px;
-	font-size: 11px;
-	letter-spacing: 0.08em;
+	font-size: 14px;
 	color: var(--text-3);
 }
 .toc-inline ol {
@@ -302,18 +289,15 @@ details[open] > summary .chev {
 	display: flex;
 	flex-wrap: wrap;
 	margin-bottom: 20px;
-	font-family: var(--font-mono);
-	font-size: 11px;
-	line-height: 16px;
+	font-size: 14px;
+	line-height: 20px;
 	font-weight: 500;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
 	color: var(--text-3);
 }
 .crumbs li + li::before {
-	content: " / ";
-	white-space: pre;
-	color: var(--control-edge);
+	content: "/";
+	margin-inline: 8px;
+	color: var(--text-3);
 }
 .crumbs a {
 	transition: color 120ms var(--ease-out);
@@ -342,11 +326,11 @@ details[open] > summary .chev {
 	padding-top: 16px;
 	border-top: 1px solid var(--docs-rule);
 	font-family: var(--font-mono);
-	font-size: 11.5px;
+	font-size: 13px;
 	line-height: 18px;
 	font-weight: 500;
 	letter-spacing: 0.01em;
-	color: var(--muted);
+	color: var(--text-2);
 }
 
 /* Prose */
@@ -362,10 +346,11 @@ details[open] > summary .chev {
 	margin: 56px 0 20px;
 	padding-top: 48px;
 	border-top: 1px solid var(--docs-rule);
-	font-size: 26px;
-	line-height: 34px;
+	font-size: 28px;
+	font-stretch: 125%;
+	line-height: 36px;
 	font-weight: 600;
-	letter-spacing: -0.02em;
+	letter-spacing: -0.03em;
 	color: var(--text);
 }
 .prose > h2:first-child {
@@ -381,12 +366,9 @@ details[open] > summary .chev {
 }
 .prose h4 {
 	margin: 28px 0 8px;
-	font-family: var(--font-mono);
-	font-size: 12px;
-	line-height: 18px;
+	font-size: 14px;
+	line-height: 20px;
 	font-weight: 600;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
 	color: var(--text-2);
 }
 .prose strong {
@@ -453,7 +435,7 @@ details[open] > summary .chev {
 	font-family: var(--font-mono);
 	font-size: 11.5px;
 	line-height: 27px;
-	color: var(--control-edge);
+	color: var(--text-3);
 }
 .prose li ul,
 .prose li ol {
@@ -481,9 +463,8 @@ details[open] > summary .chev {
 	caption-side: bottom;
 	padding-top: 14px;
 	text-align: left;
-	font-family: var(--font-mono);
-	font-size: 11.5px;
-	line-height: 18px;
+	font-size: 14px;
+	line-height: 20px;
 	color: var(--text-3);
 }
 .prose th {
@@ -491,12 +472,9 @@ details[open] > summary .chev {
 	border-bottom: 1px solid var(--docs-rule-strong);
 	text-align: left;
 	white-space: nowrap;
-	font-family: var(--font-mono);
-	font-size: 11px;
-	line-height: 16px;
+	font-size: 14px;
+	line-height: 20px;
 	font-weight: 600;
-	letter-spacing: 0.07em;
-	text-transform: uppercase;
 	color: var(--text-3);
 }
 .prose td {
@@ -536,8 +514,9 @@ details[open] > summary .chev {
 	color: var(--text);
 }
 .prose th.num {
-	font-size: 11px;
-	line-height: 16px;
+	font-family: var(--font-ui);
+	font-size: 14px;
+	line-height: 20px;
 	color: var(--text-3);
 }
 .prose .u {
@@ -552,7 +531,7 @@ details[open] > summary .chev {
 	color: var(--accent);
 }
 .prose .is-none {
-	color: #5a606c;
+	color: var(--text-3);
 }
 .kbd {
 	white-space: nowrap;
@@ -561,7 +540,7 @@ details[open] > summary .chev {
 	color: var(--text);
 }
 
-/* Callouts: a 2px tone rule and a mono label; no icons, no tinted fills. */
+/* Callouts: a 2px tone rule and a label; no icons, no tinted fills. */
 .callout {
 	display: grid;
 	gap: 6px 0;
@@ -583,13 +562,13 @@ details[open] > summary .chev {
 .callout--warning {
 	--tone: var(--fault);
 }
-.callout__label {
-	font-family: var(--font-mono);
-	font-size: 11px;
-	line-height: 16px;
-	font-weight: 600;
-	letter-spacing: 0.07em;
+.callout__label::first-letter {
 	text-transform: uppercase;
+}
+.callout__label {
+	font-size: 14px;
+	line-height: 20px;
+	font-weight: 600;
 	color: var(--tone);
 }
 .callout__body {
@@ -641,9 +620,8 @@ details[open] > summary .chev {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	font-family: var(--font-mono);
-	font-size: 11px;
-	line-height: 14px;
+	font-size: 14px;
+	line-height: 20px;
 	color: var(--text-3);
 }
 .code__bar .copy-btn {
@@ -703,17 +681,14 @@ details[open] > summary .chev {
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	font-family: var(--font-mono);
-	font-size: 11px;
-	line-height: 16px;
+	font-size: 14px;
+	line-height: 20px;
 	font-weight: 600;
-	letter-spacing: 0.07em;
-	text-transform: uppercase;
 	color: var(--text-3);
 	transition: color 120ms var(--ease-out);
 }
 .pager__kicker svg {
-	color: var(--control-edge);
+	color: var(--text-3);
 	transition: color 120ms var(--ease-out);
 }
 .pager__cell:hover .pager__kicker {
@@ -736,9 +711,8 @@ details[open] > summary .chev {
 	justify-content: space-between;
 	gap: 24px;
 	margin-top: 24px;
-	font-family: var(--font-mono);
-	font-size: 11.5px;
-	line-height: 18px;
+	font-size: 14px;
+	line-height: 20px;
 }
 .docs-source a {
 	color: var(--text-3);
@@ -752,13 +726,11 @@ details[open] > summary .chev {
 	border-bottom-color: #f2efea38;
 }
 .docs-source__links {
-	color: #5a606c;
+	color: var(--text-3);
 }
 .docs-source__stamp {
 	white-space: nowrap;
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
-	color: #5a606c;
+	color: var(--text-3);
 }
 
 /* /docs contents */
@@ -774,7 +746,7 @@ details[open] > summary .chev {
 }
 .index-row {
 	display: grid;
-	grid-template-columns: 34px 1fr auto;
+	grid-template-columns: 1fr;
 	column-gap: 20px;
 	align-items: baseline;
 	padding: 24px 0;
@@ -784,22 +756,15 @@ details[open] > summary .chev {
 .index-row:hover {
 	background: #f2efea06;
 }
-.index-row__n {
-	font-family: var(--font-mono);
-	font-size: 12px;
-	line-height: 28px;
-	color: var(--control-edge);
-	transition: color 120ms var(--ease-out);
-}
-.index-row:hover .index-row__n {
-	color: var(--accent);
-}
 .index-row__title {
 	display: block;
 	font-size: 20px;
 	line-height: 28px;
 	font-weight: 600;
 	color: var(--text);
+}
+.index-row:hover .index-row__title {
+	color: var(--focus);
 }
 .index-row__desc {
 	display: block;
@@ -808,15 +773,6 @@ details[open] > summary .chev {
 	font-size: 15px;
 	line-height: 23px;
 	color: var(--text-2);
-}
-.index-row__spec {
-	text-align: right;
-	white-space: nowrap;
-	font-family: var(--font-mono);
-	font-size: 11px;
-	line-height: 28px;
-	letter-spacing: 0.04em;
-	color: var(--text-3);
 }
 
 /* Dark stat rail */
@@ -847,6 +803,7 @@ details[open] > summary .chev {
 }
 .stat-rail__value {
 	margin: 0;
+	white-space: nowrap;
 	font-family: var(--font-ui);
 	font-stretch: 125%;
 	font-weight: 600;
@@ -865,12 +822,9 @@ details[open] > summary .chev {
 	color: var(--text-3);
 }
 .stat-rail__label {
-	font-family: var(--font-mono);
-	font-size: 10.5px;
-	line-height: 16px;
+	font-size: 14px;
+	line-height: 20px;
 	font-weight: 500;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
 	color: var(--text-3);
 }
 
@@ -894,9 +848,8 @@ details[open] > summary .chev {
 	margin-top: 14px;
 	padding-top: 12px;
 	border-top: 1px solid var(--docs-rule);
-	font-family: var(--font-mono);
-	font-size: 10.5px;
-	line-height: 17px;
+	font-size: 14px;
+	line-height: 20px;
 	color: var(--text-3);
 }
 .chart__method b {
@@ -905,7 +858,7 @@ details[open] > summary .chev {
 }
 .prose .chart__method code {
 	padding: 0 3px;
-	font-size: 10.5px;
+	font-size: 13px;
 }
 
 @media (max-width: 1295px) {
@@ -989,15 +942,6 @@ details[open] > summary .chev {
 	.docs-source {
 		flex-direction: column;
 		gap: 10px;
-	}
-	.index-row {
-		grid-template-columns: 28px 1fr;
-	}
-	.index-row__spec {
-		grid-column: 2;
-		margin-top: 8px;
-		text-align: left;
-		white-space: normal;
 	}
 	.stat-rail {
 		grid-auto-flow: row;

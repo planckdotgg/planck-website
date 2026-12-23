@@ -2,6 +2,7 @@
 import {
 	ARCHITECTURE,
 	BENCHMARKS,
+	CONFIGURATION,
 	DOCS,
 	ISSUES,
 	LICENSE_URL,
@@ -9,33 +10,37 @@ import {
 	PROTOCOL,
 	RELEASES,
 	REPO,
+	TROUBLESHOOTING,
 } from '../lib/site';
 import Wordmark from './Wordmark.astro';
 
 const groups = [
 	{
-		title: 'Product',
+		title: 'Planck',
 		links: [
 			{ href: '/download', label: 'Download' },
-			{ href: '/api/download?platform=windows', label: 'Windows' },
-			{ href: '/api/download?platform=macos', label: 'macOS' },
-			{ href: RELEASES, label: 'Changelog' },
+			{ href: '/gaming', label: 'Gaming' },
+			{ href: '/work', label: 'Work' },
+			{ href: '/roadmap', label: 'Roadmap' },
 		],
 	},
 	{
-		title: 'Developers',
+		title: 'Docs',
 		links: [
-			{ href: DOCS, label: 'Docs' },
+			{ href: DOCS, label: 'Install and pair' },
 			{ href: ARCHITECTURE, label: 'Architecture' },
 			{ href: PROTOCOL, label: 'Protocol' },
 			{ href: BENCHMARKS, label: 'Benchmarks' },
-			{ href: PRIVACY, label: 'Privacy & Telemetry' },
+			{ href: CONFIGURATION, label: 'Configuration' },
+			{ href: PRIVACY, label: 'Privacy' },
+			{ href: TROUBLESHOOTING, label: 'Troubleshooting' },
 		],
 	},
 	{
-		title: 'Open Source',
+		title: 'Source',
 		links: [
 			{ href: REPO, label: 'GitHub' },
+			{ href: RELEASES, label: 'Releases' },
 			{ href: ISSUES, label: 'Issues' },
 			{ href: LICENSE_URL, label: 'Apache-2.0' },
 		],
@@ -44,24 +49,15 @@ const groups = [
 ---
 
 <footer class="footer">
-	<div class="footer__floor wash" aria-hidden="true"></div>
 	<div class="footer__cols">
-		<div class="footer__brand">
-			<a href="/" aria-label="Planck home" class="footer__home">
-				<Wordmark width={125} height={26} />
-			</a>
-			<p class="footer__tag mono">planck.gg · Pure Go</p>
-		</div>
 		{
-			groups.map((g, i) => (
-				<nav class:list={['footer__group', { 'footer__group--wide': i === 2 }]} aria-label={g.title}>
-					<h2 class="footer__title mono">{g.title}</h2>
+			groups.map((g) => (
+				<nav aria-label={g.title}>
+					<h2>{g.title}</h2>
 					<ul>
-						{g.links.map((l, j) => (
+						{g.links.map((l) => (
 							<li>
-								<a class:list={{ 'is-lead': j === 0 }} href={l.href}>
-									{l.label}
-								</a>
+								<a href={l.href}>{l.label}</a>
 							</li>
 						))}
 					</ul>
@@ -69,129 +65,53 @@ const groups = [
 			))
 		}
 	</div>
-	<div class="footer__monument" aria-hidden="true">
-		<Wordmark width={1152} height={240} ink="#454852" ember="#B5551E" />
-	</div>
-	<div class="footer__bar">
-		<p>Planck · planck.gg</p>
-	</div>
+	<a class="footer__mark" href="/" aria-label="Planck home">
+		<Wordmark width={1152} height={240} />
+	</a>
 </footer>
 
 <style>
 	.footer {
-		position: relative;
-		overflow: clip;
-		display: flex;
-		flex-direction: column;
-		gap: 108px;
-		padding: 128px var(--pad) 56px;
-		background: linear-gradient(in oklab 180deg, #0e0f12 0%, #090a0d 100%);
-	}
-	.footer__floor {
-		left: 0;
-		right: 0;
-		bottom: -340px;
-		height: 340px;
-		background: radial-gradient(ellipse 68% 72% at 50% 100% in oklab, #ff7a1f1a 0%, #00000000 74%);
+		padding: clamp(56px, 6vw, 96px) var(--pad) clamp(28px, 3vw, 48px);
+		background: var(--ground);
+		border-top: 1px solid var(--border);
 	}
 	.footer__cols {
-		position: relative;
-		display: flex;
-		justify-content: space-between;
-		align-items: flex-start;
-		gap: 64px;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 40px 24px;
 	}
-	.footer__brand {
-		flex: 1.8 1 0;
-		display: flex;
-		flex-direction: column;
-		gap: 18px;
-	}
-	.footer__home {
-		align-self: flex-start;
-	}
-	.footer__tag {
-		font-size: 12px;
-		line-height: 20px;
-		color: #8b909c;
-	}
-	.footer__group {
-		flex: 1 1 0;
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-	}
-	.footer__title {
-		font-size: 11px;
-		font-weight: 500;
-		letter-spacing: 0.08em;
-		line-height: 16px;
-		text-transform: uppercase;
-		color: #9da3b0;
-	}
-	.footer__group ul {
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
-	}
-	.footer__group a {
-		display: inline-block;
-		padding-block: 1px;
+	h2 {
+		margin-bottom: 14px;
 		font-size: 15px;
-		line-height: 22px;
-		color: var(--muted);
-		transition: color 120ms var(--ease-out);
+		font-weight: 600;
+		line-height: 24px;
 	}
-	.footer__group a.is-lead {
-		color: #d4d6dc;
+	li a {
+		display: inline-block;
+		padding-block: 4px;
+		font-size: 15px;
+		line-height: 24px;
+		color: var(--text-2);
 	}
-	.footer__group a:hover {
-		color: var(--text);
+	.footer__mark {
+		display: block;
+		margin-top: clamp(56px, 8vw, 128px);
 	}
-	.footer__monument {
-		position: relative;
-		display: flex;
-		justify-content: center;
-		padding-block: 12px;
-	}
-	.footer__monument :global(svg) {
+	.footer__mark :global(svg) {
 		width: 100%;
 		height: auto;
 	}
-	.footer__bar {
-		position: relative;
-		padding-top: 28px;
-		border-top: 1px solid #1a1d24;
-		font-size: 13px;
-		line-height: 18px;
-		color: #8b909c;
+	@media (hover: hover) {
+		li a:hover {
+			color: var(--text);
+			text-decoration: underline;
+			text-underline-offset: 4px;
+		}
 	}
-	@media (max-width: 767px) {
-		.footer {
-			gap: 56px;
-			padding: 72px 24px 40px;
-		}
+	@media (max-width: 560px) {
 		.footer__cols {
-			flex-wrap: wrap;
-			gap: 36px 24px;
-		}
-		.footer__brand {
-			flex-basis: 100%;
-			gap: 14px;
-		}
-		.footer__group {
-			flex: 1 1 calc(50% - 12px);
-		}
-		.footer__group--wide {
-			flex-basis: 100%;
-		}
-		.footer__group--wide ul {
-			flex-direction: row;
-			flex-wrap: wrap;
-			gap: 10px 36px;
-		}
-		.footer__bar {
-			padding-top: 24px;
+			grid-template-columns: 1fr 1fr;
 		}
 	}
 </style>

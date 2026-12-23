@@ -1,0 +1,79 @@
+---
+import { ENCODERS } from '../lib/measured';
+
+const slowest = Math.max(...ENCODERS.map((e) => e.ms ?? 0));
+---
+
+<ul class="encoders">
+	{
+		ENCODERS.map((e) => (
+			<li style={`--share:${(e.ms ?? 0) / slowest}`}>
+				<span class="encoders__maker display t-3">{e.maker}</span>
+				<span class="encoders__part">
+					{e.api}, {e.part}
+				</span>
+				{e.ms === null ? (
+					<span class="encoders__none">Supported, not measured yet</span>
+				) : (
+					<>
+						<span class="encoders__bar" aria-hidden="true" />
+						<span class="encoders__ms mono">{e.ms.toFixed(2)} ms</span>
+					</>
+				)}
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.encoders {
+		border-top: 1px solid var(--rule);
+	}
+	li {
+		display: grid;
+		grid-template-columns: minmax(120px, 1fr) minmax(200px, 1.4fr) 4fr 104px;
+		align-items: center;
+		gap: 6px 32px;
+		padding-block: 22px;
+		border-bottom: 1px solid var(--rule);
+	}
+	.encoders__part,
+	.encoders__none {
+		color: var(--fg-2);
+	}
+	.encoders__none {
+		grid-column: 3 / -1;
+	}
+	.encoders__bar {
+		width: calc(100% * var(--share));
+		height: 20px;
+		background: var(--k3000);
+	}
+	.encoders__ms {
+		text-align: right;
+		font-size: 20px;
+		font-weight: 500;
+		letter-spacing: -0.03em;
+	}
+	@media (max-width: 860px) {
+		li {
+			grid-template-columns: 1fr 104px;
+		}
+		.encoders__part {
+			grid-column: 1;
+			grid-row: 2;
+		}
+		.encoders__ms {
+			grid-column: 2;
+			grid-row: 1 / 3;
+		}
+		.encoders__bar,
+		.encoders__none {
+			grid-column: 1 / -1;
+			grid-row: 3;
+		}
+		.encoders__bar {
+			height: 10px;
+		}
+	}
+</style>

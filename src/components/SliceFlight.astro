@@ -1,0 +1,268 @@
+---
+/**
+ * One frame on its way from the PC to the Mac, on a slider you hold. The left picture is cut into
+ * the four slices NVENC hands over; the times are measured (src/lib/measured.ts). The Mac's
+ * picture stays dark until the whole frame is decoded, which is how VideoToolbox works.
+ */
+import { getImage } from 'astro:assets';
+import frame from '../assets/footage/frame.webp';
+import { flightAt, RECEIVED, SLICES } from '../lib/flight';
+import { FLIGHT } from '../lib/measured';
+
+const picture = await getImage({ src: frame, width: 1200, format: 'webp', quality: 76 });
+const START = 1.32;
+const END = 3.2;
+const at = (ms: number) => `${(ms / END) * 100}%`;
+const now = flightAt(START);
+const rows = [
+	{ name: 'Encode', from: 0, to: FLIGHT.encoded, tone: 'var(--k3000)' },
+	{ name: 'Network', from: FLIGHT.firstSlice, to: RECEIVED, tone: 'var(--k4000)' },
+	{ name: 'Decode', from: RECEIVED, to: FLIGHT.decoded, tone: 'var(--k6500)' },
+];
+---
+
+<div class="flight" data-flight style={`--picture:url(${picture.src});--now:${START / END}`}>
+	<div class="flight__stage" role="img" aria-label="A PC and a Mac. Four slices of one game frame cross from the PC to the Mac one after another.">
+		<div class="flight__screen flight__screen--pc"><span>PC</span></div>
+		<div class="flight__screen flight__screen--mac" data-mac><span>Mac</span></div>
+		{
+			Array.from({ length: SLICES }, (_, i) => (
+				<div class="flight__slice" data-slice style={`--i:${i};--p:${now.slices[i]}`} />
+			))
+		}
+	</div>
+	<div class="flight__read">
+		<p class="mono"><span data-ms>{START.toFixed(2)}</span> ms</p>
+		<p data-label aria-live="polite">{now.label}</p>
+		<button type="button" class="btn btn--quiet" data-play hidden>Play it 1,000 times slower</button>
+	</div>
+	<div class="flight__track">
+		{
+			rows.map((r) => (
+				<div class="flight__row" style={`--from:${at(r.from)};--to:${at(r.to)};--tone:${r.tone}`}>
+					<span class="flight__span" />
+					<span class="flight__name">
+						{r.name}
+					</span>
+				</div>
+			))
+		}
+		<input
+			class="slider"
+			type="range"
+			min="0"
+			max={END}
+			step="0.01"
+			value={START}
+			aria-label="Time since the PC showed the frame, in milliseconds"
+			data-range
+			disabled
+		/>
+	</div>
+</div>
+
+<script>
+	import { flightAt } from '../lib/flight';
+
+	for (const root of document.querySelectorAll<HTMLElement>('[data-flight]')) {
+		const range = root.querySelector<HTMLInputElement>('[data-range]');
+		const play = root.querySelector<HTMLButtonElement>('[data-play]');
+		const read = root.querySelector<HTMLElement>('[data-ms]');
+		const label = root.querySelector<HTMLElement>('[data-label]');
+		const mac = root.querySelector<HTMLElement>('[data-mac]');
+		const slices = [...root.querySelectorAll<HTMLElement>('[data-slice]')];
+		if (!range || !play || !read || !label || !mac) continue;
+		const end = Number(range.max);
+		let run = 0;
+
+		const show = (ms: number) => {
+			const now = flightAt(ms);
+			root.style.setProperty('--now', String(ms / end));
+			read.textContent = ms.toFixed(2);
+			if (label.textContent !== now.label) label.textContent = now.label;
+			range.setAttribute('aria-valuetext', `${ms.toFixed(2)} ms. ${now.label}`);
+			root.toggleAttribute('data-decoded', now.decoded);
+			slices.forEach((s, i) => {
+				s.style.setProperty('--p', String(now.slices[i]));
+			});
+		};
+		range.disabled = false;
+		play.hidden = false;
+		range.addEventListener('input', () => {
+			cancelAnimationFrame(run);
+			show(Number(range.value));
+		});
+		play.addEventListener('click', () => {
+			cancelAnimationFrame(run);
+			const start = performance.now();
+			const step = (t: number) => {
+				// One second on the clock is one millisecond of the frame.
+				const ms = Math.min(end, Math.max(0, (t - start) / 1000));
+				range.value = String(ms);
+				show(ms);
+				if (ms < end) run = requestAnimationFrame(step);
+			};
+			run = requestAnimationFrame(step);
+		});
+		show(Number(range.value));
+	}
+</script>
+
+<style>
+	.flight__stage {
+		--w: 43cqw;
+		--h: calc(var(--w) * 9 / 16);
+		--dx: calc(100cqw - var(--w));
+		--dy: 0px;
+		position: relative;
+		height: calc(100cqw * 0.43 * 9 / 16);
+	}
+	.flight {
+		container-type: inline-size;
+	}
+	.flight__screen {
+		position: absolute;
+		width: var(--w);
+		height: var(--h);
+		background: var(--well);
+		outline: 1px solid var(--border-strong);
+	}
+	.flight__screen--pc {
+		left: 0;
+		top: 0;
+		background: var(--picture) center / cover;
+	}
+	.flight__screen--mac {
+		left: var(--dx);
+		top: var(--dy);
+	}
+	.flight__screen span {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		z-index: 2;
+		padding: 6px 14px;
+		background: var(--ground);
+		font-size: 15px;
+		font-weight: 600;
+		line-height: 22px;
+	}
+	/* Each slice starts over its own quarter of the PC's picture and ends on the Mac's. */
+	.flight__slice {
+		position: absolute;
+		left: 0;
+		top: calc(var(--h) / 4 * var(--i));
+		width: var(--w);
+		height: calc(var(--h) / 4);
+		background: var(--picture) 0 calc(var(--i) * 100% / 3) / 100% 400%;
+		transform: translate(calc(var(--dx) * var(--p)), calc(var(--dy) * var(--p)));
+		opacity: min(1, var(--p) * 1000);
+		box-shadow: 0 -2px 0 var(--accent);
+		filter: brightness(calc(1 - 0.62 * max(0, (var(--p) - 0.9) * 10)));
+	}
+	.flight[data-decoded] .flight__slice {
+		filter: none;
+		box-shadow: none;
+	}
+	.flight__screen--mac span {
+		z-index: 3;
+	}
+	.flight__screen--mac {
+		z-index: 0;
+	}
+	.flight__read {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: 12px 32px;
+		margin-top: 32px;
+	}
+	.flight__read p:first-child {
+		min-width: 7ch;
+		font-size: 34px;
+		font-weight: 500;
+		line-height: 44px;
+		letter-spacing: -0.03em;
+		white-space: nowrap;
+		color: var(--accent);
+	}
+	.flight__read p:nth-child(2) {
+		font-size: 20px;
+		font-weight: 600;
+		line-height: 28px;
+	}
+	/* The rows and the playhead share the slider's own scale: its thumb's center travels from
+	   7 px to 7 px short of the end. */
+	.flight__track {
+		position: relative;
+		margin-top: 28px;
+	}
+	.flight__row {
+		position: relative;
+		height: 40px;
+		margin-inline: 7px;
+		border-top: 1px solid var(--border);
+	}
+	.flight__span {
+		position: absolute;
+		left: var(--from);
+		width: calc(var(--to) - var(--from));
+		top: 12px;
+		height: 16px;
+		background: var(--tone);
+	}
+	.flight__name {
+		position: absolute;
+		left: calc(var(--to) + 12px);
+		top: 8px;
+		font-size: 15px;
+		line-height: 24px;
+		color: var(--text-2);
+		white-space: nowrap;
+	}
+	.flight__row:nth-child(3) .flight__name {
+		left: auto;
+		right: calc(100% - var(--from) + 12px);
+	}
+	.flight__track::after {
+		content: '';
+		position: absolute;
+		left: calc(7px + (100% - 14px) * var(--now) - 1px);
+		top: 0;
+		bottom: 16px;
+		width: 2px;
+		background: var(--accent);
+		pointer-events: none;
+	}
+	.flight__track .slider {
+		position: relative;
+		z-index: 1;
+		display: block;
+	}
+	@media (max-width: 767px) {
+		.flight__stage {
+			--w: 100cqw;
+			--dx: 0px;
+			--dy: calc(var(--h) + 28px);
+			height: calc(100cqw * 9 / 16 * 2 + 28px);
+		}
+		.flight__read {
+			grid-template-columns: auto 1fr;
+			gap: 12px 18px;
+			margin-top: 24px;
+		}
+		.flight__read p:first-child {
+			font-size: 26px;
+		}
+		.flight__read p:nth-child(2) {
+			min-height: 44px;
+			display: flex;
+			align-items: center;
+			font-size: 16px;
+			line-height: 22px;
+		}
+		.flight__read .btn {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

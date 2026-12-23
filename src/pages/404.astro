@@ -1,69 +1,55 @@
 ---
 import Base from '../layouts/Base.astro';
+import { DOCS } from '../lib/site';
 ---
 
 <Base
 	title="Not found · Planck"
-	description="This address has no page. Head back to Planck's home, download, or roadmap."
-	ogAlt="Planck card: Play like it’s local. Open-source game streaming in pure Go, shown with the Planck client’s Hosts screen. Pure Go, 4:4:4, 10-bit HDR10, Tailscale."
+	description="This address has no page. Head back to Planck's home, download, or docs."
+	ogAlt="Planck: Your PC’s GPU. Your Mac’s screen. 12.4 ms from PC frame to Mac screen."
 	noindex
 >
-	<section class="nf" aria-labelledby="nf-title">
-		<div class="wash wash--fill nf__zenith" aria-hidden="true"></div>
-		<div class="wash wash--fill nf__aura" aria-hidden="true"></div>
-		<div class="nf__inner">
-			<p class="nf__code mono">404 · Frame not delivered</p>
-			<h1 id="nf-title" class="display h-page">No frame at this address.</h1>
-			<p class="lead nf__lead">The page you asked for does not exist, or it moved.</p>
-			<div class="nf__actions">
-				<a class="btn btn--primary btn--tall" href="/">Back to home</a>
-				<a class="btn btn--ghost btn--tall" href="/download">Download</a>
-			</div>
+	<section class="lost" aria-labelledby="lost-title">
+		<h1 id="lost-title" class="display t-giant">
+			<span class="sr-only">404. Page not found.</span>
+			<span class="lost__code" aria-hidden="true">
+				{[0, 1, 2, 3].map((i) => <span style={`--i:${i}`}>404</span>)}
+			</span>
+		</h1>
+		<p class="lead">No page has this address. It may have moved.</p>
+		<div class="actions">
+			<a class="btn btn--primary" href="/">Go home</a>
+			<a class="btn btn--quiet" href="/download">Download</a>
+			<a class="btn btn--quiet" href={DOCS}>Docs</a>
 		</div>
 	</section>
 </Base>
 
 <style>
-	.nf {
-		position: relative;
+	.lost {
+		display: grid;
+		align-content: center;
+		gap: 28px;
+		min-height: 72svh;
+		padding: 64px var(--pad);
 		overflow: clip;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		min-height: 560px;
-		padding: 96px var(--pad);
-		background: var(--ground);
-		text-align: center;
 	}
-	.nf__zenith {
-		background: radial-gradient(ellipse 58% 64% at 50% 0% in oklab, #c9d9ff16 0%, #789bff06 46%, #00000000 76%);
-	}
-	.nf__aura {
-		background: radial-gradient(ellipse 46% 60% at 50% 70% in oklab, #ff7a1f2b 0%, #e8650c12 42%, #00000000 76%);
-	}
-	.nf__inner {
+	/* A frame with one slice that did not make it in time. */
+	.lost__code {
 		position: relative;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 18px;
-		max-width: 640px;
+		display: block;
+		height: 1em;
+		font-size: clamp(140px, 32vw, 520px);
+		line-height: 1;
 	}
-	.nf__code {
-		font-size: 11px;
-		font-weight: 600;
-		letter-spacing: 0.06em;
-		line-height: 16px;
-		color: var(--focus);
+	.lost__code span {
+		position: absolute;
+		left: 0;
+		top: 0;
+		clip-path: inset(calc(var(--i) * 25%) 0 calc((3 - var(--i)) * 25%));
 	}
-	.nf__lead {
-		max-width: 480px;
-	}
-	.nf__actions {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 14px;
-		padding-top: 10px;
+	.lost__code span:nth-child(3) {
+		left: 0.42em;
+		color: var(--accent);
 	}
 </style>

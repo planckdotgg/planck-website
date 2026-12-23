@@ -32,11 +32,11 @@ const label =
 				<path d="M0 36 H696 M0 206 H696" stroke="#F2EFEA14" stroke-width="1"></path>
 			</g>
 			<text x="0" y="26" font-size="10" letter-spacing="0.6" fill="#8C919B">A · SUB-FRAME SLICING · 1080p240 HEVC · BACK-TO-BACK</text>
-			<text x="696" y="26" font-size="10" letter-spacing="0.6" fill="#6E7480" text-anchor="end">encode p50 · ms</text>
+			<text x="696" y="26" font-size="10" letter-spacing="0.6" fill="#8C919B" text-anchor="end">encode p50 · ms</text>
 			<text x="0" y="196" font-size="10" letter-spacing="0.6" fill="#8C919B">B · NVENC SPLIT ENCODE · PHASE 2 HOST ENCODE p50</text>
 			{
 				ticks.map((t) => (
-					<text x={x(t)} y="338" font-size="10" fill="#6E7480" text-anchor="middle">
+					<text x={x(t)} y="338" font-size="10" fill="#8C919B" text-anchor="middle">
 						{t === 0 ? '0' : t.toFixed(1)}
 					</text>
 				))
@@ -46,7 +46,7 @@ const label =
 				<text x="0" y="67" font-size="11" font-weight="600" fill="#F2EFEA">1 slice</text>
 				<text x="0" y="81" font-size="9.5" fill="#8C919B">async event</text>
 				<rect x="156.5" y="62.5" width={x(1.41) - 157} height="15" rx="2" fill="#F2EFEA14" stroke="#2C3038"></rect>
-				<text x={x(1.41) + 10} y="73" font-size="9.5" fill="#6E7480">whole frame</text>
+				<text x={x(1.41) + 10} y="73" font-size="9.5" fill="#8C919B">whole frame</text>
 				<path d="M462 70 H604" stroke="#FFD1A3" stroke-width="1" stroke-dasharray="3 4"></path>
 				<path d="M604 65 l5 5 l-5 5" fill="none" stroke="#FFD1A3" stroke-width="1.5"></path>
 				<text x="696" y="70" font-size="10.5" font-weight="600" fill="#F2EFEA" text-anchor="end" dominant-baseline="central">1.41</text>

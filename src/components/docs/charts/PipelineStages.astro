@@ -35,10 +35,10 @@ const label =
 				<path d="M0 36 H696 M0 200 H696" stroke="#F2EFEA14" stroke-width="1"></path>
 			</g>
 			<text x="0" y="26" font-size="10" letter-spacing="0.6" fill="#8C919B">PER-STAGE COST · EACH FROM ITS OWN BENCHMARK</text>
-			<text x="696" y="26" font-size="10" letter-spacing="0.6" fill="#6E7480" text-anchor="end">ms · p50, loopback row is a mean</text>
+			<text x="696" y="26" font-size="10" letter-spacing="0.6" fill="#8C919B" text-anchor="end">ms · p50, loopback row is a mean</text>
 			{
 				[0, 2, 4, 6, 8, 10].map((t) => (
-					<text x={x(t)} y="280" font-size="10" fill="#6E7480" text-anchor="middle">
+					<text x={x(t)} y="280" font-size="10" fill="#8C919B" text-anchor="middle">
 						{t}
 					</text>
 				))
@@ -66,8 +66,8 @@ const label =
 			<path d={`M${x(0.87)} 165 V183`} stroke="#F2EFEA3D" stroke-width="1.25"></path>
 			<text x="222" y="177" font-size="9.5" fill="#8C919B" {...halo}>0.87 standalone</text>
 			<text x={x(3.08) + 8} y="88" font-size="10" font-weight="600" fill="#FFB27A" {...halo}>Phase 2 E2E p50 3.08 ms</text>
-			<text x={x(3.08) + 8} y="101" font-size="9" fill="#6E7480" {...halo}>present → decoded picture</text>
-			<text x={x(3.08) + 8} y="113" font-size="9" fill="#6E7480" {...halo}>stages overlap, so they do not sum</text>
+			<text x={x(3.08) + 8} y="101" font-size="9" fill="#8C919B" {...halo}>present → decoded picture</text>
+			<text x={x(3.08) + 8} y="113" font-size="9" fill="#8C919B" {...halo}>stages overlap, so they do not sum</text>
 
 			<text x="0" y="216" font-size="10" letter-spacing="0.5" fill="#8C919B">NOT PART OF THE 3.08 ms MEASUREMENT · CLIENT, MEASURED SEPARATELY</text>
 			<text x="0" y="241" font-size="11" font-weight="600" fill="#F2EFEA">Submit → on screen</text>
@@ -95,9 +95,8 @@ const label =
 		standalone VideoToolbox HEVC decode 0.87 ms
 		(<code>phase0-spike2.md:184–194</code>) · <b>Present</b> submit-to-on-screen p50 in a composited 120 Hz
 		CAMetalLayer window, 10.296 ms at 120 fps submit (<code>phase1-latency-audit.md:104–107</code>); Phase 2
-		re-states 8–10 ms and did not change it. <b>Glass-to-glass with the GUI client presenting a live
-		stream has never been measured</b> (<code>phase1-latency-audit.md:200</code>,
-		<code>phase2-results.md:41</code>). Mac load average 6–15 during Phase 2, which inflates client p95/p99.
-		macOS direct-to-display (P1b) is not done. <b>Commit</b> <code>v0.1.0</code> (<code>8a3c732</code>).
+		re-states 8–10 ms and did not change it. These runs stop at the decoded picture; <a href="#glass">PC frame to Mac screen</a> was
+		measured later. Mac load average 6–15 during Phase 2, which inflates client p95/p99.
+		<b>Commit</b> <code>v0.1.0</code> (<code>8a3c732</code>).
 	</p>
 </figure>

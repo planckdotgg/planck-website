@@ -1,0 +1,89 @@
+---
+import half from '../assets/chroma/420.png?url';
+/** The same pixels with full color (4:4:4) and with color kept once per 2 × 2 pixels (4:2:0),
+    enlarged. Both pictures come from scripts/chroma.ts. */
+import full from '../assets/chroma/444.png?url';
+
+interface Props {
+	id: string;
+}
+const { id } = Astro.props;
+---
+
+<figure class="chroma" data-chroma>
+	<div class="chroma__view">
+		<img src={half} width="208" height="117" alt="" />
+		<img
+			class="chroma__full"
+			src={full}
+			width="208"
+			height="117"
+			alt="Colored code and thin wires, enlarged. At 4:2:0 their colors bleed and gray out; at 4:4:4 each pixel keeps its own."
+		/>
+		<span class="chroma__tag">4:2:0</span>
+		<span class="chroma__tag chroma__tag--full">4:4:4</span>
+	</div>
+	<label class="sr-only" for={id}>Where 4:2:0 ends and 4:4:4 starts</label>
+	<input class="slider" id={id} type="range" min="0" max="100" value="50" disabled />
+	<figcaption class="note"><slot /></figcaption>
+</figure>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>('[data-chroma]')) {
+		const range = root.querySelector<HTMLInputElement>('input');
+		if (!range) continue;
+		range.disabled = false;
+		range.addEventListener('input', () => {
+			root.style.setProperty('--split', range.value);
+			range.setAttribute('aria-valuetext', `${range.value}% 4:2:0`);
+		});
+	}
+</script>
+
+<style>
+	.chroma {
+		--split: 50;
+		--x: calc(7px + (100% - 14px) * var(--split) / 100);
+	}
+	.chroma__view {
+		position: relative;
+		aspect-ratio: 208 / 117;
+		overflow: clip;
+	}
+	.chroma__view img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		image-rendering: pixelated;
+	}
+	.chroma__full {
+		clip-path: inset(0 0 0 var(--x));
+	}
+	.chroma__view::after {
+		content: '';
+		position: absolute;
+		inset-block: 0;
+		left: calc(var(--x) - 1px);
+		width: 2px;
+		background: var(--accent);
+	}
+	.chroma__tag {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		padding: 6px 14px;
+		background: var(--ground);
+		font-size: 15px;
+		font-weight: 600;
+		line-height: 22px;
+		color: var(--text);
+	}
+	.chroma__tag--full {
+		left: auto;
+		right: 0;
+	}
+	figcaption {
+		margin-top: 12px;
+	}
+</style>

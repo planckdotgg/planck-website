@@ -1,1077 +1,261 @@
 ---
-import ChromaLens from '../components/ChromaLens.astro';
-import ClientShot from '../components/ClientShot.astro';
-import HeroBeam from '../components/HeroBeam.astro';
+import { Image } from 'astro:assets';
+import bar from '../assets/footage/bar.webp';
+import hosts from '../assets/ui/hosts.webp';
+import Chroma from '../components/Chroma.astro';
+import DelayStage from '../components/DelayStage.astro';
+import Encoders from '../components/Encoders.astro';
+import FrameRuler from '../components/FrameRuler.astro';
+import SliceFlight from '../components/SliceFlight.astro';
 import Base from '../layouts/Base.astro';
 import { organization, softwareApplication, website } from '../lib/seo';
-import { REPO } from '../lib/site';
-
-const features = [
-	{ name: '4:4:4 Chroma', spec: 'Full subpixel color', short: 'Full subpixel' },
-	{ name: '10-bit HDR10', spec: 'BT.2020 · PQ transfer', short: 'BT.2020 · PQ' },
-	{ name: 'Multi-monitor', spec: 'Independent streams', short: 'Independent' },
-	{ name: 'Virtual Displays', spec: 'Headless host ready', short: 'Headless ready' },
-];
-
-/** Encode p50 at 1080p120, measured per vendor on the host that carries that silicon. */
-const vendors = [
-	{ api: 'NVIDIA NVENC', part: 'RTX 4080', ms: 1.41 },
-	{ api: 'Intel oneVPL', part: 'UHD 770', ms: 2.31 },
-	{ api: 'AMD AMF', part: 'RX 6700 XT', ms: 3.04 },
-	{ api: 'Apple VideoToolbox', part: 'M5 Pro', ms: 5.01 },
-];
-const slowest = Math.max(...vendors.map((v) => v.ms));
+import { BENCHMARKS, PRIVACY, REPO } from '../lib/site';
 
 const description =
-	'Open-source game streaming in pure Go for Windows, macOS and Linux (beta): zero-copy capture, 4:4:4 chroma, 10-bit HDR10, and native Tailscale.';
+	'Free, open-source game and desktop streaming between your own PC and Mac. 12.4 ms from PC frame to Mac screen, measured. No account.';
 const site = Astro.site ?? new URL('https://planck.gg');
 ---
 
 <Base
-	title="Planck · Play like it’s local"
+	title="Planck · Your PC’s GPU on your Mac’s screen"
 	description={description}
-	ogAlt="Planck card: Play like it’s local. Open-source game streaming in pure Go, shown with the Planck client’s Hosts screen. Pure Go, 4:4:4, 10-bit HDR10, Tailscale."
+	ogAlt="Planck: Your PC’s GPU. Your Mac’s screen. 12.4 ms from PC frame to Mac screen."
 	jsonLd={[organization(site), website(site), softwareApplication(site, description)]}
 >
 	<section class="hero" aria-labelledby="hero-title">
-		<HeroBeam />
-		<div class="hero__head">
-			<div class="wash hero__zenith" aria-hidden="true"></div>
-			<div class="wash hero__aura" aria-hidden="true"></div>
-			<div class="hero__copy">
-				<h1 id="hero-title" class="display h-hero">Play like it’s local</h1>
-				<p class="hero__lead">Open-source game streaming in pure Go for Windows, macOS and Linux (beta).</p>
-				<div class="hero__ctas">
-					<a class="btn btn--primary" href="/download">Download</a>
-					<a class="btn btn--ghost" href={REPO}>GitHub</a>
-				</div>
-				<p class="hero__proof spec-line">
-					Windows · macOS · Linux (beta) · Apache-2.0 · no account, no subscription
+		<div class="hero__copy">
+			<h1 id="hero-title" class="display t-giant">Your PC’s GPU.<br />Your Mac’s screen.</h1>
+			<div class="page-head__row">
+				<p class="lead">
+					Planck streams games and desktops between your own machines. A frame reaches the Mac in
+					less time than a 60 fps game takes to draw the next one.
 				</p>
+				<div class="actions">
+					<a class="btn btn--primary" href="/download">Download for free</a>
+					<a class="btn btn--quiet" href={REPO}>Source on GitHub</a>
+				</div>
 			</div>
 		</div>
-		<ClientShot />
+		<DelayStage />
+		<div class="hero__notes">
+			<p class="note">
+				Drag the slider. Every other band shows the picture that much later. This is Cyberpunk 2077
+				as the Mac received it from the PC, streamed at 2560×1440 with a 120 fps target. The clip
+				plays at 60 fps, so the delay moves in whole frames of 16.7 ms.
+			</p>
+			<p class="note">
+				12.4 ms is the median for Destiny 2’s character screen at 5120×1440 and 120 Hz, full screen in
+				10-bit HEVC, from an RTX 4080 to an M5 Pro over wired 2.5 GbE. <a class="link" href={`${BENCHMARKS}#glass`}
+					>How it was measured</a
+				>
+			</p>
+		</div>
 	</section>
 
-	<section class="band engine" aria-labelledby="engine-title">
-		<div class="wash engine__warm" aria-hidden="true"></div>
-		<div class="wash engine__cool" aria-hidden="true"></div>
-		<div class="band__head engine__head">
-			<h2 id="engine-title" class="display engine__title">Zero-copy from capture to glass</h2>
-			<p class="band-lead">Native Metal and D3D11 pipelines stream frames over raw AEAD UDP.</p>
+	<section class="section tone-ember" aria-labelledby="ruler-title">
+		<div class="section__head">
+			<h2 id="ruler-title" class="display t-2">On screen before the next frame is drawn.</h2>
+			<p class="lead">
+				At 60 fps a game shows a new frame every 16.7 ms. Pick the rate you play at and see how much
+				of it Planck takes.
+			</p>
 		</div>
-		<dl class="metrics">
-			<div class="metric">
-				<dt class="metric__label">NVENC HEVC encode p50</dt>
-				<dd class="metric__value">1.41<span class="metric__unit"> ms</span></dd>
-			</div>
-			<div class="metric">
-				<dt class="metric__label">VideoToolbox decode p50</dt>
-				<dd class="metric__value">0.87<span class="metric__unit"> ms</span></dd>
-			</div>
-			<div class="metric">
-				<dt class="metric__label">Allocs per UDP packet</dt>
-				<dd class="metric__value metric__value--zero">0</dd>
-			</div>
-		</dl>
-		<p class="band__foot engine__foot">NVIDIA NVENC · AMD AMF · Intel oneVPL · Apple VideoToolbox</p>
+		<div class="section__body"><FrameRuler /></div>
 	</section>
 
-	<div class="saga" data-saga>
-		<div class="saga__stage" data-stage>
-			<p class="scrub mono" aria-hidden="true">
-				<span class="scrub__n" data-scrub-n>01</span>
-				<span class="scrub__bars">
-					<span class="scrub__bar"><i class="scrub__fill"></i></span>
-					<span class="scrub__bar"><i class="scrub__fill"></i></span>
-					<span class="scrub__bar"><i class="scrub__fill"></i></span>
-				</span>
-				<span class="scrub__label" data-scrub-label>Chroma</span>
+	<section class="section" aria-labelledby="flight-title">
+		<div class="section__head">
+			<h2 id="flight-title" class="display t-2">The top of the frame leaves before the bottom is encoded.</h2>
+			<p class="lead">
+				NVENC hands Planck the first quarter of the picture after 0.8 ms. It goes out at once, while
+				the GPU works on the rest.
 			</p>
-
-			<section class="act act--chroma" aria-labelledby="crisp-title">
-				<div class="wash chroma__glow" aria-hidden="true"></div>
-				<div class="chroma__art" data-lens-art><ChromaLens /></div>
-				<div class="chroma__copy">
-					<div class="act__head">
-						<h2 id="crisp-title" class="display story__title">Crisp text, never paywalled</h2>
-						<p class="beat-lead">Every display and color mode ships free in the open-source core.</p>
-					</div>
-					<dl class="specs">
-						{
-							features.map((f, i) => (
-								<div class="specs__row" style={`--i:${i}`}>
-									<dt>{f.name}</dt>
-									<dd class="mono">
-										<span class="specs__long">{f.spec}</span>
-										<span class="specs__short">{f.short}</span>
-									</dd>
-								</div>
-							))
-						}
-					</dl>
-				</div>
-			</section>
-
-			<section class="act act--net" aria-labelledby="lan-title">
-				<div class="wash net__glow" aria-hidden="true"></div>
-				<div class="act__head net__head">
-					<h2 id="lan-title" class="display story__title">LAN at home, Tailscale away</h2>
-					<p class="beat-lead">
-						Peers connect directly over your local network or Tailscale without port forwarding.
-					</p>
-				</div>
-				<figure class="net__stage">
-					<svg class="net__wide" viewBox="0 0 1152 286" role="img" aria-labelledby="lan-desc">
-						<path d="M84 216 H1068" fill="none" stroke="#F2EFEA12" stroke-dasharray="2 6"></path>
-						<g class="net__relay">
-							<path d="M84 216 Q576 -26 1068 216" fill="none" stroke="#FF944718" stroke-width="14" stroke-linecap="round"></path>
-							<path d="M84 216 Q576 -26 1068 216" fill="none" stroke="#FFB27A99" stroke-width="1.6" stroke-dasharray="6 7"></path>
-							<text x="576" y="72" class="svg-mono" font-size="12" font-weight="500" letter-spacing="0.48" fill="#FFB27A" text-anchor="middle" dominant-baseline="central">Tailscale Direct</text>
-						</g>
-						<path class="net__lan net__lan--glow" pathLength="1" d="M84 216 Q576 108 1068 216" fill="none" stroke="#4CD69B2E" stroke-width="16" stroke-linecap="round"></path>
-						<path class="net__lan" pathLength="1" d="M84 216 Q576 108 1068 216" fill="none" stroke="#4CD69B" stroke-width="2.5" stroke-linecap="round"></path>
-						<g class="net__pk" data-packet>
-							<circle r="13" fill="#4CD69B1F"></circle>
-							<circle r="6" fill="#4CD69B4D"></circle>
-							<circle r="2.6" fill="#EBFFF6"></circle>
-						</g>
-						<g class="net__host" data-host>
-							<circle cx="84" cy="216" r="40" fill="none" stroke="#FF7A1F24"></circle>
-							<circle cx="84" cy="216" r="24" fill="#FF7A1F12" stroke="#FF7A1F77" stroke-width="1.25"></circle>
-							<circle cx="84" cy="216" r="10" fill="#FF7A1F33" stroke="#FF9447" stroke-width="1.5"></circle>
-							<circle cx="84" cy="216" r="4" fill="#F2EFEA"></circle>
-						</g>
-						<g class="net__client" data-client>
-							<circle cx="1068" cy="216" r="40" fill="none" stroke="#4CD69B24"></circle>
-							<circle cx="1068" cy="216" r="24" fill="#4CD69B12" stroke="#4CD69B77" stroke-width="1.25"></circle>
-							<circle cx="1068" cy="216" r="10" fill="#4CD69B33" stroke="#4CD69B" stroke-width="1.5"></circle>
-							<circle cx="1068" cy="216" r="4" fill="#F2EFEA"></circle>
-						</g>
-						<text class="net__tag" x="576" y="194" font-size="12" font-weight="600" letter-spacing="0.48" fill="#4CD69B" text-anchor="middle" dominant-baseline="central">LAN Direct</text>
-						<text x="66" y="272" class="svg-ui" font-size="15" font-weight="600" fill="#F2EFEA" dominant-baseline="central">Host</text>
-						<text x="1090" y="272" class="svg-ui" font-size="15" font-weight="600" fill="#F2EFEA" text-anchor="end" dominant-baseline="central">Client</text>
-					</svg>
-					<svg class="net__narrow" viewBox="0 0 342 196" role="img" aria-labelledby="lan-desc">
-						<path d="M36 144 H306" fill="none" stroke="#F2EFEA14" stroke-dasharray="2 5"></path>
-						<path d="M36 144 Q171 -10 306 144" fill="none" stroke="#FF94471A" stroke-width="10" stroke-linecap="round"></path>
-						<path d="M36 144 Q171 -10 306 144" fill="none" stroke="#FFB27A99" stroke-width="1.5" stroke-dasharray="5 6"></path>
-						<path d="M36 144 Q171 76 306 144" fill="none" stroke="#4CD69B2E" stroke-width="12" stroke-linecap="round"></path>
-						<path d="M36 144 Q171 76 306 144" fill="none" stroke="#4CD69B" stroke-width="2.2" stroke-linecap="round"></path>
-						<circle cx="171" cy="110" r="2.8" fill="#C9FFE7"></circle>
-						<circle cx="36" cy="144" r="22" fill="none" stroke="#FF7A1F26"></circle>
-						<circle cx="36" cy="144" r="12" fill="#FF7A1F1A" stroke="#FF9447" stroke-width="1.3"></circle>
-						<circle cx="36" cy="144" r="3.5" fill="#F2EFEA"></circle>
-						<circle cx="306" cy="144" r="22" fill="none" stroke="#4CD69B26"></circle>
-						<circle cx="306" cy="144" r="12" fill="#4CD69B1A" stroke="#4CD69B" stroke-width="1.3"></circle>
-						<circle cx="306" cy="144" r="3.5" fill="#F2EFEA"></circle>
-						<text x="171" y="45.5" class="svg-mono" font-size="11.5" font-weight="500" letter-spacing="0.35" fill="#FFB27A" text-anchor="middle" dominant-baseline="central">Tailscale Direct</text>
-						<text x="171" y="129.5" class="svg-mono" font-size="11.5" font-weight="600" letter-spacing="0.35" fill="#4CD69B" text-anchor="middle" dominant-baseline="central">LAN Direct</text>
-						<text x="20" y="180" class="svg-ui" font-size="13" font-weight="600" fill="#F2EFEA" dominant-baseline="central">Host</text>
-						<text x="326" y="180" class="svg-ui" font-size="13" font-weight="600" fill="#F2EFEA" text-anchor="end" dominant-baseline="central">Client</text>
-					</svg>
-					<figcaption id="lan-desc" class="sr-only">
-						Host and client linked directly over the LAN, with Tailscale Direct as the path when
-						away.
-					</figcaption>
-				</figure>
-				<p class="act__foot net__foot spec-line">
-					LocalAPI discovery · WhoIs auth · 1280-byte MTU‑safe
-				</p>
-			</section>
-
-			<section class="act act--silicon" aria-labelledby="silicon-title">
-				<div class="act__head silicon__head">
-					<h2 id="silicon-title" class="display story__title">Every GPU, first class</h2>
-					<p class="silicon__lead">
-						One capture and encode path across NVENC, AMF, oneVPL and VideoToolbox. No vendor is
-						the afterthought.
-					</p>
-				</div>
-				<dl class="vendors">
-					{
-						vendors.map((v, i) => (
-							<div class="vendor" style={`--i:${i}`}>
-								<dt class="vendor__head">
-									<span class="vendor__api">{v.api}</span>
-									<span class="vendor__part mono">{v.part}</span>
-								</dt>
-								<dd class="vendor__track">
-									<span class="vendor__fill" style={`--w:${((v.ms / slowest) * 100).toFixed(2)}%`} />
-									<span class="vendor__ms mono">
-										<b data-ms={v.ms}>{v.ms.toFixed(2)}</b> ms
-									</span>
-								</dd>
-							</div>
-						))
-					}
-				</dl>
-				<p class="act__foot silicon__foot">
-					Encode p50, 1080p at 120 Hz · one host per vendor, same pipeline
-				</p>
-			</section>
 		</div>
-	</div>
+		<div class="section__body"><SliceFlight /></div>
+		<p class="note section__foot">
+			Medians for a test pattern at 1080p and 120 fps in four slices, RTX 4080 to M5 Pro over wired
+			2.5 GbE. The run ends at the decoded picture; drawing it and reaching the glass come on top,
+			and are part of the 12.4 ms. <a class="link" href={BENCHMARKS}>All benchmarks</a>
+		</p>
+	</section>
 
-	<section class="beat oss" aria-labelledby="oss-title">
-		<div class="wash wash--fill oss__glow" aria-hidden="true"></div>
-		<div class="oss__inner">
-			<h2 id="oss-title" class="display oss__title">Pure Go, open source</h2>
-			<p class="oss__lead">
-				Two native Apache-2.0 binaries for Windows and macOS, minus Rust and Electron.
+	<section class="uses" aria-label="What Planck is for">
+		<article class="use use--play">
+			<Image src={bar} alt="Cyberpunk 2077: a neon-lit bar, as the Mac received it." widths={[640, 960, 1440]} sizes="(max-width: 960px) 100vw, 50vw" />
+			<div class="use__copy">
+				<h2 class="display t-2">Play</h2>
+				<p class="lead">
+					10-bit color, up to 240 fps, HDR10 on a Mac. Controllers with rumble. The PC can stay in
+					the other room.
+				</p>
+				<a class="link" href="/gaming">Planck for games</a>
+			</div>
+		</article>
+		<article class="use use--work tone-bone">
+			<Chroma id="home-chroma">
+				Real pixels, enlarged. 4:2:0 video keeps one color for every four pixels. 4:4:4 keeps them all.
+			</Chroma>
+			<div class="use__copy">
+				<h2 class="display t-2">Work</h2>
+				<p class="lead">
+					Full 4:4:4 color over a wired LAN, every monitor one shortcut away, and a clipboard that goes
+					both ways.
+				</p>
+				<a class="link" href="/work">Planck for work</a>
+			</div>
+		</article>
+	</section>
+
+	<section class="section" aria-labelledby="hosts-title">
+		<div class="hosts">
+			<div class="hosts__copy">
+				<h2 id="hosts-title" class="display t-2">Your machines are already in the list.</h2>
+				<p class="lead">
+					Planck finds hosts on your network and your Tailscale tailnet. The stream runs straight
+					between your devices, with nothing to sign up for.
+				</p>
+			</div>
+			<dl class="facts">
+				<div>
+					<dt>At home</dt>
+					<dd>Over the LAN. Pair once with a six-digit PIN.</dd>
+				</div>
+				<div>
+					<dt>Away</dt>
+					<dd>Over Tailscale. Your own devices connect with no PIN.</dd>
+				</div>
+				<div>
+					<dt>Reachable both ways</dt>
+					<dd>Planck takes the LAN.</dd>
+				</div>
+			</dl>
+		</div>
+		<figure class="section__body shot" style="--crop: 13% 0">
+			<Image src={hosts} alt="The Planck app’s Hosts screen: gaming-pc and studio-mac on the LAN, office-pc over Tailscale, each with its round-trip time and a Connect button." widths={[720, 1120, 1680, 2240]} sizes="(max-width: 767px) 200vw, (max-width: 1632px) 92vw, 1520px" />
+			<figcaption class="note">The Planck app, with example hosts.</figcaption>
+		</figure>
+	</section>
+
+	<section class="section tone-well" aria-labelledby="gpu-title">
+		<div class="section__head">
+			<h2 id="gpu-title" class="display t-2">NVIDIA. AMD. Intel. Apple.</h2>
+			<p class="lead">
+				Planck drives each maker’s own hardware encoder, straight from Go. This is how long one
+				1080p HEVC frame takes at 120 fps.
 			</p>
-			<div class="oss__cta">
-				<a class="btn btn--ghost oss__btn" href={REPO}>GitHub</a>
+		</div>
+		<div class="section__body"><Encoders /></div>
+		<p class="note section__foot">
+			Medians, each on the part named. NVIDIA and AMD were measured in a live stream, Apple in the
+			encoder alone.
+		</p>
+	</section>
+
+	<section class="section end" aria-labelledby="end-title">
+		<h2 id="end-title" class="display t-giant">Free.<br />Open source.<br />No account.</h2>
+		<div class="page-head__row">
+			<p class="lead">
+				Pure Go, Apache-2.0, no paid tier. Release builds count installs and streams,
+				anonymously. <a class="link" href={PRIVACY}>One switch turns that off</a>
+			</p>
+			<div class="actions">
+				<a class="btn btn--primary" href="/download">Download Planck</a>
 			</div>
 		</div>
 	</section>
 </Base>
 
 <style>
-	/* The fold: copy, then the client window rising into the bottom of the screen. The copy block
-	   is sized so the fold cuts the window off part-way down, which is the cue to keep scrolling. */
-	.hero {
-		--peek: clamp(170px, 33vh, 320px);
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		padding-bottom: clamp(72px, 10vh, 132px);
-		background: linear-gradient(in oklab 180deg, #0b0c0f 0%, #100e12 54%, #130e11 100%);
-		overflow-x: clip;
-	}
-	.hero__head {
-		position: relative;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		min-height: calc(100svh - var(--nav-h) - var(--peek));
-		padding: clamp(32px, 6vh, 64px) var(--nav-pad) clamp(44px, 9vh, 104px);
-	}
-	.hero__zenith {
-		left: 0;
-		right: 0;
-		top: -80px;
-		height: 300px;
-		background: radial-gradient(
-			ellipse 68% 58% at 50% 0% in oklab,
-			#c9d9ff1a 0%,
-			#789bff08 45%,
-			#00000000 76%
-		);
-	}
-	.hero__aura {
-		left: 0;
-		right: 0;
-		top: 40px;
-		bottom: -40px;
-		background: radial-gradient(
-			ellipse 52% 56% at 50% 62% in oklab,
-			#ff7a1f1f 0%,
-			#e8650c0d 42%,
-			#00000000 74%
-		);
-	}
-	.hero.is-beam .hero__aura {
-		opacity: 0.35;
-	}
 	.hero__copy {
-		position: relative;
-		z-index: 2;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 22px;
-		text-align: center;
-	}
-	.hero__lead {
-		max-width: 520px;
-		font-size: clamp(16px, 1.46vw, 21px);
-		line-height: 1.52;
-		color: var(--text-2);
-	}
-	.hero__ctas {
-		display: flex;
-		align-items: center;
-		gap: 14px;
-		padding-top: 10px;
-	}
-	.hero__proof {
-		padding-top: 6px;
-	}
-	.hero__ctas .btn {
-		height: 50px;
-		padding-inline: 28px;
-		font-size: 15px;
-	}
-
-	.engine {
-		gap: 40px;
-		padding-block: clamp(72px, 11vh, 128px);
-	}
-	.engine__warm {
-		left: 0;
-		right: 0;
-		top: -60px;
-		height: 320px;
-		background: radial-gradient(
-			ellipse 58% 70% at 76% 0% in oklab,
-			#ff7a1f1a 0%,
-			#ffb46b0a 44%,
-			#00000000 74%
-		);
-	}
-	.engine__cool {
-		left: 0;
-		right: 0;
-		bottom: -40px;
-		height: 220px;
-		background: radial-gradient(ellipse 48% 70% at 18% 100% in oklab, #c9d9ff22 0%, #00000000 70%);
-	}
-	.engine__head {
-		gap: 18px;
-		max-width: 700px;
-	}
-	.engine__title {
-		font-size: clamp(32px, 3.47vw, 50px);
-		line-height: 1.12;
-		letter-spacing: -0.034em;
-		color: var(--bone-ink);
-	}
-	.engine__head .band-lead {
-		max-width: 640px;
-	}
-	.engine .metrics {
-		flex-direction: row;
-	}
-	.engine__foot {
-		padding-top: 28px;
-	}
-
-	/* The saga: one stage, three acts, and the scroll position is the playhead. Every moving
-	   value is a 0-to-1 custom property the script writes on the stage. With no script, on a
-	   phone, or with reduced motion they stay at their settled value and the three acts read as
-	   ordinary stacked sections, so nothing here is load-bearing for the content. */
-	.saga {
-		--c-deal: 1;
-		--c-fade: 0;
-		--c-out: 0;
-		--n-on: 1;
-		--n-in: 1;
-		--n-draw: 1;
-		--n-pk: 1;
-		--n-relay: 1;
-		--n-land: 1;
-		--n-out: 0;
-		--panel: 1;
-		--s-in: 1;
-		--s-foot: 1;
-		--g1: 1;
-		--g2: 1;
-		--g3: 1;
-		--g4: 1;
-		--px: 1068;
-		--py: 216;
-		--iris-x: 84%;
-		--iris-y: 64%;
-		position: relative;
-	}
-	.saga.is-live {
-		height: 440svh;
-	}
-	.saga__stage {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		background: linear-gradient(in oklab 180deg, #0b0c0f 0%, #0e0f12 20%, #0e0f12 100%);
-	}
-	.is-live .saga__stage {
-		position: sticky;
-		top: 0;
-		height: 100svh;
-		overflow: clip;
-	}
-
-	.scrub {
-		position: absolute;
-		z-index: 6;
-		left: var(--pad);
-		top: clamp(36px, 7vh, 76px);
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		margin: 0;
-		font-size: 11px;
-		font-weight: 500;
-		letter-spacing: 0.04em;
-		line-height: 14px;
-		color: var(--text-3);
-		transition: color 0.35s linear;
-	}
-	.saga:not(.is-live) .scrub {
-		display: none;
-	}
-	.scrub__n {
-		color: var(--text);
-		transition: color 0.35s linear;
-	}
-	.scrub__bars {
-		display: flex;
-		align-items: center;
-		gap: 5px;
-	}
-	.scrub__bar {
-		position: relative;
-		width: 22px;
-		height: 2px;
-		border-radius: 2px;
-		background: #2f333c;
-		overflow: clip;
-		transition: background 0.35s linear;
-	}
-	.scrub__fill {
-		position: absolute;
-		inset: 0;
-		transform-origin: left center;
-		transform: scaleX(var(--f, 0));
-		background: var(--accent);
-	}
-	.scrub__bar:nth-child(1) .scrub__fill {
-		--f: var(--p1, 0);
-	}
-	.scrub__bar:nth-child(2) .scrub__fill {
-		--f: var(--p2, 0);
-	}
-	.scrub__bar:nth-child(3) .scrub__fill {
-		--f: var(--p3, 0);
-	}
-	.scrub__label {
-		padding-left: 2px;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-	}
-	.saga[data-light] .scrub {
-		color: var(--bone-label);
-	}
-	.saga[data-light] .scrub__n {
-		color: var(--bone-ink);
-	}
-	.saga[data-light] .scrub__bar {
-		background: #0e0f1224;
-	}
-
-	.act {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		padding: clamp(80px, 11vh, 128px) var(--pad);
-	}
-	.is-live .act {
-		position: absolute;
-		inset: 0;
-		padding-block: clamp(104px, 14vh, 152px);
-		pointer-events: none;
-	}
-	.is-live[data-act='1'] .act--chroma {
-		pointer-events: auto;
-	}
-	.act__head {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		gap: 15px;
-		max-width: 660px;
-	}
-	.act__foot {
-		position: relative;
-		padding-top: 22px;
-		border-top: 1px solid #f2efea14;
-	}
-	.story__title {
-		font-size: clamp(32px, 3.6vw, 52px);
-		line-height: 1.077;
-		letter-spacing: -0.036em;
-	}
-
-	/* Act one. The split between 4:2:0 and 4:4:4 is the scroll itself, the spec rows deal in
-	   behind it, then the disc shrinks onto the host node that act two opens on. */
-	.act--chroma {
-		flex-direction: row;
-		align-items: center;
-		justify-content: space-between;
-		gap: clamp(40px, 5vw, 76px);
-	}
-	.chroma__glow {
-		top: 0;
-		bottom: 0;
-		left: -80px;
-		right: 420px;
-		opacity: calc(1 - var(--c-fade));
-		background: radial-gradient(
-			ellipse 56% 66% at 34% 50% in oklab,
-			#ff7a1f2b 0%,
-			#ffb46b10 38%,
-			#00000000 72%
-		);
-	}
-	.chroma__art {
-		position: relative;
-		flex-shrink: 0;
-		transform: translate(calc(var(--c-out) * var(--lens-dx, 0px)), calc(var(--c-out) * var(--lens-dy, 0px)))
-			scale(calc(1 - 0.94 * var(--c-out)));
-		opacity: clamp(0, calc((1 - var(--c-out)) * 5), 1);
-	}
-	.chroma__copy {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		gap: 26px;
-		flex-shrink: 0;
-		width: 492px;
-		max-width: 100%;
-		opacity: calc(1 - var(--c-fade));
-		transform: translateY(calc(var(--c-fade) * -34px));
-	}
-	.specs {
-		display: flex;
-		flex-direction: column;
-		padding-top: 6px;
-		margin: 0;
-	}
-	.specs__row {
-		--r: clamp(0, calc((var(--c-deal) - var(--i) * 0.15) * 3.4), 1);
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 16px;
-		padding-block: 14px;
-		border-top: 1px solid #f2efea1a;
-		opacity: var(--r);
-		transform: translateY(calc((1 - var(--r)) * 18px));
-	}
-	.specs__row:last-child {
-		border-bottom: 1px solid #f2efea1a;
-	}
-	.specs dt {
-		font-size: 15px;
-		font-weight: 500;
-		line-height: 20px;
-	}
-	.specs dd {
-		margin: 0;
-		font-size: 11px;
-		line-height: 16px;
-		color: var(--text-3);
-		text-align: right;
-	}
-	.specs__short {
-		display: none;
-	}
-
-	/* Act two. The LAN arc draws itself, a packet runs it, the client lights up on arrival, and
-	   the Tailscale arc only then appears as the second way home. */
-	.act--net {
-		gap: clamp(32px, 5vh, 56px);
-		opacity: calc(var(--n-on) * (1 - var(--n-out)));
-	}
-	.net__glow {
-		top: 10%;
-		bottom: 6%;
-		left: 60px;
-		right: 60px;
-		background: radial-gradient(
-			ellipse 56% 52% at 50% 62% in oklab,
-			#4cd69b22 0%,
-			#4cd69b08 42%,
-			#00000000 72%
-		);
-	}
-	.net__head {
-		opacity: var(--n-in);
-		transform: translateY(calc((1 - var(--n-in)) * 26px));
-	}
-	.net__stage {
-		position: relative;
-		width: 100%;
-		margin: 0;
-	}
-	.net__foot {
-		opacity: clamp(0, calc(var(--n-land) * 1.4), 1);
-	}
-	.net__wide {
-		width: 100%;
-		height: auto;
-		overflow: visible;
-	}
-	.net__narrow {
-		display: none;
-		width: 100%;
-		height: auto;
-	}
-	.net__lan {
-		stroke-dasharray: 1;
-		stroke-dashoffset: calc(1 - var(--n-draw));
-	}
-	.net__relay {
-		opacity: var(--n-relay);
-	}
-	.net__tag {
-		font-family: var(--font-mono);
-		opacity: clamp(0, calc((var(--n-draw) - 0.55) * 3), 1);
-	}
-	.net__host,
-	.net__client {
-		transform-box: fill-box;
-		transform-origin: center;
-	}
-	.net__host {
-		transform: scale(calc(0.72 + 0.28 * var(--n-on)));
-	}
-	.net__client {
-		opacity: clamp(0, calc(var(--n-land) * 1.2), 1);
-		transform: scale(calc(0.72 + 0.28 * var(--n-land)));
-	}
-	.net__pk {
-		transform: translate(calc(var(--px) * 1px), calc(var(--py) * 1px));
-		opacity: calc(clamp(0, var(--n-pk) * 10, 1) * clamp(0, (1 - var(--n-pk)) * 7, 1));
-	}
-
-	/* Act three. A light panel irises out of the client node: the only hard cut in the page,
-	   and the bars draw left to right behind it with their numbers counting up. */
-	.act--silicon {
-		z-index: 4;
-		gap: clamp(28px, 4.5vh, 48px);
-		background: linear-gradient(in oklab 160deg, #f7f5f0 0%, #eeebe3 100%);
-		color: var(--bone-ink);
-	}
-	.is-live .act--silicon {
-		clip-path: circle(calc(var(--panel) * 150%) at var(--iris-x) var(--iris-y));
-	}
-	.silicon__head {
-		max-width: 680px;
-		opacity: var(--s-in);
-		transform: translateY(calc((1 - var(--s-in)) * 24px));
-	}
-	.silicon__lead {
-		max-width: 600px;
-		margin: 0;
-		font-size: clamp(16px, 1.32vw, 19px);
-		line-height: 1.58;
-		color: var(--bone-text);
-	}
-	.vendors {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		margin: 0;
-	}
-	.vendor {
 		display: grid;
-		grid-template-columns: 300px 1fr;
-		align-items: center;
-		gap: 32px;
-		padding-block: 18px;
-		border-top: 1px solid var(--bone-rule);
+		gap: clamp(24px, 2.4vw, 36px);
+		padding: clamp(32px, 3.4vw, 56px) var(--pad) clamp(28px, 2.6vw, 40px);
 	}
-	.vendor:last-child {
-		border-bottom: 1px solid var(--bone-rule);
-	}
-	.vendor__head {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 14px;
-	}
-	.vendor__api {
-		font-size: 15px;
-		font-weight: 600;
-		line-height: 20px;
-	}
-	.vendor__part {
-		font-size: 11px;
-		line-height: 16px;
-		color: var(--bone-label);
-	}
-	.vendor__track {
-		display: flex;
-		align-items: center;
-		gap: 14px;
-		height: 12px;
-		margin: 0;
-	}
-	.vendor__fill {
-		height: 100%;
-		border-radius: 2px;
-		background: linear-gradient(in oklab 90deg, #ff7a1f 0%, #ff9447 100%);
-		width: calc(var(--w) * var(--g, 1));
-	}
-	.vendor:nth-child(1) .vendor__fill {
-		--g: var(--g1);
-	}
-	.vendor:nth-child(2) .vendor__fill {
-		--g: var(--g2);
-		background: linear-gradient(in oklab 90deg, #e8650c 0%, #ff8c3a 100%);
-	}
-	.vendor:nth-child(3) .vendor__fill {
-		--g: var(--g3);
-		background: linear-gradient(in oklab 90deg, #c4540f 0%, #ea7b2c 100%);
-	}
-	.vendor:nth-child(4) .vendor__fill {
-		--g: var(--g4);
-		background: linear-gradient(in oklab 90deg, #9a4a1b 0%, #c97440 100%);
-	}
-	.vendor__ms {
-		flex-shrink: 0;
-		font-size: 12px;
-		line-height: 16px;
-		color: var(--bone-label);
-		font-variant-numeric: tabular-nums;
-		opacity: clamp(0, calc(var(--g, 1) * 6), 1);
-	}
-	.vendor:nth-child(1) .vendor__ms {
-		--g: var(--g1);
-	}
-	.vendor:nth-child(2) .vendor__ms {
-		--g: var(--g2);
-	}
-	.vendor:nth-child(3) .vendor__ms {
-		--g: var(--g3);
-	}
-	.vendor:nth-child(4) .vendor__ms {
-		--g: var(--g4);
-	}
-	.vendor__ms b {
-		font-weight: 600;
-		color: var(--bone-ink);
-	}
-	.silicon__foot {
-		border-top-color: var(--bone-rule);
-		font-family: var(--font-mono);
-		font-size: 11px;
-		letter-spacing: 0.02em;
-		line-height: 16px;
-		color: var(--bone-label);
-		opacity: var(--s-foot);
+	.hero__notes {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 16px 48px;
+		padding: 24px var(--pad) clamp(48px, 5vw, 80px);
 	}
 
-	.oss {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		padding: 140px var(--pad) 168px;
+	.uses {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
 	}
-	.oss__glow {
-		background: radial-gradient(
-			ellipse 68% 58% at 50% 46% in oklab,
-			#ff7a1f2e 0%,
-			#e8650c14 38%,
-			#0e0f1200 72%
-		);
-	}
-	.oss__inner {
+	.use {
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		gap: 20px;
-		max-width: 680px;
-		text-align: center;
+		justify-content: flex-end;
+		gap: 40px;
+		min-height: clamp(560px, 58vw, 940px);
 	}
-	.oss__title {
-		font-size: clamp(36px, 4.17vw, 60px);
-		line-height: 1.067;
-		letter-spacing: -0.038em;
+	.use__copy {
+		display: grid;
+		justify-items: start;
+		gap: 16px;
 	}
-	.oss__lead {
-		max-width: 580px;
-		font-size: clamp(16px, 1.32vw, 19px);
-		line-height: 1.58;
-		color: var(--text-2);
+	.use--play {
+		padding: 0 clamp(24px, 4vw, 56px) clamp(32px, 4vw, 56px) max(var(--gutter), (100vw - var(--shell)) / 2);
+		background: var(--well);
 	}
-	.oss__cta {
-		padding-top: 14px;
+	.use--play > img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 60% 50%;
 	}
-	.oss__btn {
-		height: 48px;
-		padding-inline: 34px;
-		background: #f2efea14;
-		border-color: #f2efea48;
-		font-size: 15px;
-		font-weight: 600;
+	/* Holds the copy at full contrast over any part of the picture. */
+	.use--play::after {
+		content: '';
+		position: absolute;
+		inset: 45% 0 0;
+		background: linear-gradient(#0e0f1200, #0e0f12e6 46%, #0e0f12);
+	}
+	.use--play .use__copy {
+		position: relative;
+		z-index: 1;
+	}
+	.use--work {
+		justify-content: space-between;
+		padding: clamp(24px, 4vw, 56px) max(var(--gutter), (100vw - var(--shell)) / 2) clamp(32px, 4vw, 56px)
+			clamp(24px, 4vw, 56px);
 	}
 
-	@media (max-width: 1199px) {
-		.act--chroma {
-			flex-direction: column;
-			align-items: flex-start;
+	.hosts {
+		display: grid;
+		grid-template-columns: 1.4fr 1fr;
+		align-items: end;
+		gap: 40px clamp(40px, 6vw, 112px);
+	}
+	.hosts__copy {
+		display: grid;
+		gap: 24px;
+	}
+	.end {
+		display: grid;
+		gap: clamp(32px, 4vw, 64px);
+	}
+
+	@media (max-width: 960px) {
+		.uses,
+		.hosts {
+			grid-template-columns: 1fr;
 		}
-		.chroma__art {
-			align-self: center;
+		.use--play {
+			min-height: 560px;
+			padding-inline: var(--gutter);
 		}
-		.vendor {
-			grid-template-columns: 240px 1fr;
-			gap: 24px;
+		.use--work {
+			min-height: 0;
+			padding: 40px var(--gutter) 56px;
 		}
 	}
 	@media (max-width: 767px) {
-		.hero__head {
-			padding: 36px 20px 32px;
-		}
-		.hero__copy {
-			padding-inline: 8px;
-		}
-		.hero__lead {
-			max-width: 318px;
-			font-size: 15px;
-			line-height: 23px;
-		}
-		.hero__ctas {
-			gap: 10px;
-			padding-top: 6px;
-		}
-		.hero__ctas .btn {
-			height: 48px;
-			padding-inline: 24px;
-			font-size: 15px;
-		}
-		.engine {
-			gap: 28px;
-			padding-block: 56px;
-		}
-		.engine__head {
-			gap: 12px;
-		}
-		.engine .metrics {
-			flex-direction: column;
-		}
-		.engine__foot {
-			padding-top: 16px;
-		}
-		.act {
-			padding: 64px 24px 72px;
-		}
-		.act--chroma {
-			gap: 30px;
-		}
-		.chroma__copy {
-			display: contents;
-		}
-		.act--chroma .act__head {
-			order: 0;
-		}
-		.chroma__art {
-			order: 1;
-			align-self: center;
-		}
-		.chroma__art :global(.lens) {
-			width: 342px;
-		}
-		.specs {
-			order: 2;
-			align-self: stretch;
-			padding-top: 0;
-		}
-		.specs dt {
-			font-size: 15px;
-		}
-		.specs__long {
-			display: none;
-		}
-		.specs__short {
-			display: inline;
-		}
-		.act--net {
-			gap: 18px;
-		}
-		.net__wide {
-			display: none;
-		}
-		.net__narrow {
-			display: block;
-		}
-		.vendor {
+		.hero__notes {
 			grid-template-columns: 1fr;
-			gap: 10px;
-			padding-block: 14px;
-		}
-		.oss {
-			padding: 72px 24px 96px;
-		}
-		.oss__lead {
-			font-size: 15px;
 		}
 	}
 </style>
-
-<script>
-	const saga = document.querySelector<HTMLElement>('[data-saga]');
-	const stage = saga?.querySelector<HTMLElement>('[data-stage]');
-
-	if (saga && stage) {
-		const lens = saga.querySelector<HTMLElement>('[data-lens]');
-		const range = lens?.querySelector<HTMLInputElement>('input[type="range"]');
-		const art = saga.querySelector<HTMLElement>('[data-lens-art]');
-		const host = saga.querySelector<SVGGraphicsElement>('[data-host]');
-		const client = saga.querySelector<SVGGraphicsElement>('[data-client]');
-		const scrub = saga.querySelector<HTMLElement>('.scrub');
-		const scrubN = saga.querySelector<HTMLElement>('[data-scrub-n]');
-		const scrubLabel = saga.querySelector<HTMLElement>('[data-scrub-label]');
-		const msEls = [...saga.querySelectorAll<HTMLElement>('[data-ms]')];
-		const slowest = Math.max(...msEls.map((el) => Number(el.dataset.ms)));
-		const acts = ['Chroma', 'Network', 'Silicon'];
-		const wide = matchMedia('(min-width: 1000px) and (min-height: 600px)');
-		const still = matchMedia('(prefers-reduced-motion: reduce)');
-
-		const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
-		const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
-		const smooth = (t: number) => t * t * (3 - 2 * t);
-
-		let lightAt = 0.7;
-		const written = new Map<string, string>();
-		const set = (name: string, value: number) => {
-			const next = value.toFixed(4);
-			if (written.get(name) === next) return;
-			written.set(name, next);
-			stage.style.setProperty(name, next);
-		};
-
-		/** The disc lands on the host node and the light irises out of the client node, so both
-		    distances are measured off the live layout rather than guessed from the viewBox. */
-		const measure = () => {
-			const box = stage.getBoundingClientRect();
-			if (art && host) {
-				const prev = art.style.transform;
-				art.style.transform = 'none';
-				const a = art.getBoundingClientRect();
-				const h = host.getBoundingClientRect();
-				art.style.transform = prev;
-				stage.style.setProperty('--lens-dx', `${h.left + h.width / 2 - (a.left + a.width / 2)}px`);
-				stage.style.setProperty('--lens-dy', `${h.top + h.height / 2 - (a.top + a.height / 2)}px`);
-			}
-			if (client && scrub) {
-				const c = client.getBoundingClientRect();
-				const x = c.left + c.width / 2 - box.left;
-				const y = c.top + c.height / 2 - box.top;
-				stage.style.setProperty('--iris-x', `${x}px`);
-				stage.style.setProperty('--iris-y', `${y}px`);
-				/* The chapter marker flips to ink the moment the iris reaches it, not before. */
-				const s = scrub.getBoundingClientRect();
-				const far = Math.hypot(
-					Math.max(Math.abs(s.left - box.left - x), Math.abs(s.right - box.left - x)),
-					Math.max(Math.abs(s.top - box.top - y), Math.abs(s.bottom - box.top - y)),
-				);
-				const unit = Math.hypot(box.width, box.height) / Math.SQRT2;
-				lightAt = Math.min(0.99, far / (1.5 * unit));
-			}
-		};
-
-		const splitTo = (value: number) => {
-			if (!range || !lens || lens.dataset.userSplit !== undefined) return;
-			if (Math.abs(Number(range.value) - value) < 0.5) return;
-			range.value = String(Math.round(value));
-			range.dispatchEvent(new Event('input'));
-		};
-
-		const draw = () => {
-			const box = saga.getBoundingClientRect();
-			const span = box.height - window.innerHeight;
-			const p = span > 0 ? clamp01(-box.top / span) : 0;
-
-			set('--p1', seg(p, 0, 0.28));
-			set('--p2', seg(p, 0.28, 0.66));
-			set('--p3', seg(p, 0.66, 0.98));
-
-			/* The spec rows deal in while the stage is still rising into the viewport, so the
-			   first act is already composed by the time it pins. */
-			const rise = clamp01((window.innerHeight - box.top) / (window.innerHeight * 0.8));
-			set('--c-deal', Math.max(rise, seg(p, 0, 0.04)));
-			set('--c-fade', seg(p, 0.18, 0.235));
-			set('--c-out', smooth(seg(p, 0.19, 0.265)));
-			splitTo(86 - 72 * seg(p, 0.02, 0.23));
-
-			const nPk = seg(p, 0.42, 0.57);
-			set('--n-on', seg(p, 0.2, 0.29));
-			set('--n-in', seg(p, 0.21, 0.3));
-			set('--n-draw', smooth(seg(p, 0.3, 0.45)));
-			set('--n-pk', nPk);
-			set('--n-relay', seg(p, 0.47, 0.57));
-			set('--n-land', seg(p, 0.54, 0.6));
-			set('--n-out', smooth(seg(p, 0.6, 0.66)));
-
-			const t = smooth(nPk);
-			const u = 1 - t;
-			set('--px', u * u * 84 + 2 * u * t * 576 + t * t * 1068);
-			set('--py', u * u * 216 + 2 * u * t * 108 + t * t * 216);
-
-			const panel = smooth(seg(p, 0.62, 0.73));
-			set('--panel', panel);
-			set('--s-in', seg(p, 0.63, 0.7));
-			saga.toggleAttribute('data-light', panel > lightAt);
-			set('--s-foot', seg(p, 0.88, 0.93));
-
-			/* One clock for all four bars: every bar advances at the same milliseconds per
-			   scrolled pixel, so the fast silicon lands first and the slow keeps running. */
-			const clock = smooth(seg(p, 0.72, 0.92)) * slowest;
-			for (let i = 0; i < 4; i++) {
-				const el = msEls[i];
-				if (!el) continue;
-				const full = Number(el.dataset.ms);
-				const shown = Math.min(full, clock);
-				set(`--g${i + 1}`, shown / full);
-				const text = shown.toFixed(2);
-				if (el.textContent !== text) el.textContent = text;
-			}
-
-			const act = p < 0.28 ? 0 : p < 0.66 ? 1 : 2;
-			if (saga.dataset.act !== String(act + 1)) {
-				saga.dataset.act = String(act + 1);
-				if (scrubN) scrubN.textContent = `0${act + 1}`;
-				if (scrubLabel) scrubLabel.textContent = acts[act] ?? '';
-			}
-		};
-
-		let frame = 0;
-		const schedule = () => {
-			if (frame || !saga.classList.contains('is-live')) return;
-			frame = requestAnimationFrame(() => {
-				frame = 0;
-				draw();
-			});
-		};
-
-		const settle = () => {
-			written.clear();
-			stage.removeAttribute('style');
-			saga.removeAttribute('data-act');
-			for (const el of msEls) el.textContent = Number(el.dataset.ms).toFixed(2);
-			splitTo(50);
-		};
-
-		const sync = () => {
-			const live = wide.matches && !still.matches;
-			if (live === saga.classList.contains('is-live')) return;
-			saga.classList.toggle('is-live', live);
-			if (live) {
-				measure();
-				draw();
-			} else {
-				settle();
-			}
-		};
-
-		addEventListener('scroll', schedule, { passive: true });
-		addEventListener('resize', () => {
-			if (!saga.classList.contains('is-live')) return;
-			measure();
-			schedule();
-		});
-		wide.addEventListener('change', sync);
-		still.addEventListener('change', sync);
-		for (const kind of ['pointerdown', 'keydown'] as const) {
-			range?.addEventListener(kind, (event) => {
-				if (event.isTrusted && lens) lens.dataset.userSplit = '';
-			});
-		}
-		sync();
-	}
-</script>

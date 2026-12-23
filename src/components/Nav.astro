@@ -9,146 +9,142 @@ const { active } = Astro.props;
 const pages = [
 	{ href: '/gaming', label: 'Gaming', key: 'gaming' },
 	{ href: '/work', label: 'Work', key: 'work' },
+	{ href: DOCS, label: 'Docs', key: 'docs' },
 	{ href: '/roadmap', label: 'Roadmap', key: 'roadmap' },
+	{ href: REPO, label: 'GitHub', key: 'github' },
 ] as const;
+const current = (key: string) => (active === key ? 'page' : undefined);
 ---
 
 <header class="nav">
 	<a class="nav__brand" href="/" aria-label="Planck home">
-		<Wordmark width={106} height={22} class="nav__mark" />
+		<Wordmark width={116} height={24} />
 	</a>
 	<nav class="nav__links" aria-label="Main">
-		{
-			pages.map((p) => (
-				<a
-					class="nav__link nav__link--page"
-					href={p.href}
-					aria-current={active === p.key ? 'page' : undefined}
-				>
-					{p.label}
-				</a>
-			))
-		}
-		<a class="nav__link" href={DOCS} aria-current={active === 'docs' ? 'page' : undefined}>Docs</a>
-		<a class="nav__link" href={REPO}>GitHub</a>
-		<span class="nav__cta" data-active={active === 'download' ? '' : undefined}>
-			<a
-				class="nav__download"
-				href="/download"
-				aria-current={active === 'download' ? 'page' : undefined}>Download</a
-			>
-		</span>
+		{pages.map((p) => <a href={p.href} aria-current={current(p.key)}>{p.label}</a>)}
 	</nav>
+	<a class="nav__download" href="/download" aria-current={current('download')}>Download</a>
+	<details class="nav__menu">
+		<summary>Menu</summary>
+		<nav aria-label="Menu">
+			{pages.map((p) => <a href={p.href} aria-current={current(p.key)}>{p.label}</a>)}
+		</nav>
+	</details>
 </header>
 
+<script>
+	const menu = document.querySelector<HTMLDetailsElement>('.nav__menu');
+	const close = (focus: boolean) => {
+		if (!menu?.open) return;
+		menu.open = false;
+		if (focus) menu.querySelector('summary')?.focus();
+	};
+	document.addEventListener('keydown', (e) => e.key === 'Escape' && close(true));
+	document.addEventListener('click', (e) => !menu?.contains(e.target as Node) && close(false));
+</script>
+
 <style>
-	/* No stacking context on .nav: its background sits under the hero's beam canvas (z-index 11)
-	   while the brand and links stay above it, so the beam never paints over nav text. */
 	.nav {
 		position: relative;
+		z-index: 20;
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 24px;
+		gap: 12px 36px;
 		height: var(--nav-h);
-		padding-inline: var(--nav-pad);
-		background: linear-gradient(in oklab 180deg, #101218 0%, #0b0c0f 100%);
-		border-bottom: 1px solid #f2efea14;
-	}
-	.nav__brand,
-	.nav__links {
-		position: relative;
-		z-index: 12;
+		padding-inline: var(--pad);
+		background: var(--ground);
+		border-bottom: 1px solid var(--border);
 	}
 	.nav__brand {
-		display: flex;
-		align-items: center;
-		padding: 8px 0;
+		margin-right: auto;
+		padding-block: 10px;
 	}
 	.nav__links {
 		display: flex;
-		align-items: center;
-		gap: 36px;
+		gap: 32px;
 		height: 100%;
 	}
-	.nav__link {
-		position: relative;
+	.nav__links a {
 		display: flex;
 		align-items: center;
-		height: 100%;
-		font-size: 14px;
+		border-block: 3px solid transparent;
+		font-size: 15px;
 		font-weight: 500;
-		line-height: 20px;
 		color: var(--text-2);
-		transition: color 120ms var(--ease-out);
 	}
-	.nav__link:hover {
+	.nav__links a[aria-current] {
+		border-bottom-color: var(--accent);
 		color: var(--text);
-	}
-	.nav__link[aria-current='page'] {
-		color: var(--text);
-		font-weight: 600;
-	}
-	.nav__link[aria-current='page']::after,
-	.nav__cta[data-active]::after {
-		content: '';
-		position: absolute;
-		left: 0;
-		right: 0;
-		bottom: -1px;
-		height: 2px;
-		background: var(--accent);
-	}
-	.nav__link:focus-visible,
-	.nav__download:focus-visible {
-		outline-offset: 4px;
-	}
-	.nav__cta {
-		position: relative;
-		display: flex;
-		align-items: center;
-		height: 100%;
 	}
 	.nav__download {
 		display: flex;
 		align-items: center;
-		height: 36px;
+		height: 40px;
 		padding-inline: 18px;
+		border: 1px solid var(--control-edge);
 		border-radius: 6px;
-		background: #f2efea14;
-		border: 1px solid #f2efea38;
-		font-size: 13px;
+		font-size: 15px;
 		font-weight: 600;
-		line-height: 16px;
-		color: var(--text);
-		transition:
-			background-color 120ms var(--ease-out),
-			border-color 120ms var(--ease-out);
 	}
-	.nav__download:hover {
-		background: #f2efea24;
-		border-color: #f2efea5c;
+	.nav__download[aria-current] {
+		background: var(--text);
+		border-color: var(--text);
+		color: var(--ground);
 	}
-	@media (max-width: 767px) {
-		.nav {
-			--nav-h: 62px;
+	.nav__menu {
+		display: none;
+	}
+	.nav__menu summary {
+		display: flex;
+		align-items: center;
+		height: 40px;
+		font-size: 15px;
+		font-weight: 600;
+		list-style: none;
+		cursor: pointer;
+	}
+	.nav__menu summary::-webkit-details-marker {
+		display: none;
+	}
+	.nav__menu nav {
+		position: absolute;
+		inset: 100% 0 auto;
+		display: grid;
+		background: var(--ground);
+		border-block: 1px solid var(--border);
+	}
+	.nav__menu nav a {
+		padding: 16px var(--gutter);
+		border-bottom: 1px solid var(--border);
+		font-stretch: 125%;
+		font-size: 22px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+	.nav__menu nav a[aria-current] {
+		color: var(--accent);
+	}
+	@media (hover: hover) {
+		.nav__links a:hover {
+			color: var(--text);
 		}
-		.nav__mark {
-			width: 86px;
-			height: 18px;
+		.nav__download:not([aria-current]):hover {
+			background: var(--hover);
+		}
+	}
+	@media (max-width: 860px) {
+		.nav {
+			gap: 18px;
 		}
 		.nav__links {
-			gap: 16px;
-		}
-		.nav__link {
-			font-size: 13px;
-			line-height: 18px;
-		}
-		.nav__link--page {
 			display: none;
 		}
+		.nav__menu {
+			display: block;
+		}
+	}
+	@media (max-width: 380px) {
 		.nav__download {
-			height: 30px;
 			padding-inline: 12px;
 		}
 	}

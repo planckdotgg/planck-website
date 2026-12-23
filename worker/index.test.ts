@@ -267,6 +267,16 @@ describe('/api/download with the v0.2.0 assets', () => {
 		});
 	}
 
+	test('an MSI beside the setup .exe never replaces it', async () => {
+		const msi = 'planck-0.2.0-windows-x64.msi';
+		const all = v1();
+		all.assets.unshift({ name: msi, browser_download_url: `${V1}/${msi}` });
+		for (const query of ['?platform=windows', '?platform=windows&format=installer']) {
+			const res = await handle(get(query), env, github(() => Response.json(all)).send);
+			expect(res.headers.get('Location')).toBe(`${V1}/planck-0.2.0-windows-x64-setup.exe`);
+		}
+	});
+
 	test('checksums ignore the platform and a phone User-Agent', async () => {
 		expect(await to('?checksums=1&platform=freebsd', IPHONE_UA)).toBe(`${V1}/SHA256SUMS.txt`);
 	});

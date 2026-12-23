@@ -5,6 +5,7 @@
  * therefore holds no text, so no font engine can substitute or miss a glyph.
  */
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import * as fontkit from 'fontkit';
 import { decompress } from 'wawoff2';
 import {
@@ -27,8 +28,8 @@ export const MONO_ADV_EM = 0.7;
 const root = new URL('../../', import.meta.url);
 
 async function ttf(name: string): Promise<Buffer> {
-	const woff2 = new URL(`public/fonts/${name}.woff2`, root).pathname;
-	const dir = new URL('.scratch/fonts/', root).pathname;
+	const woff2 = fileURLToPath(new URL(`public/fonts/${name}.woff2`, root));
+	const dir = fileURLToPath(new URL('.scratch/fonts/', root));
 	const out = `${dir}${name}.ttf`;
 	const fresh = await stat(out)
 		.then(async (t) => t.mtimeMs >= (await stat(woff2)).mtimeMs)

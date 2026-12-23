@@ -39,6 +39,8 @@ export default defineConfig({
 	// Static pages. Cloudflare serves them; a small Worker (worker/index.ts) answers /api/*.
 	output: 'static',
 	trailingSlash: 'never',
+	// HTML's own whitespace rules: a line break before an inline tag stays a space.
+	compressHTML: true,
 	build: { format: 'file', inlineStylesheets: 'auto' },
 	markdown: { shikiConfig: { theme: planckShiki } },
 	integrations: [

@@ -13,7 +13,8 @@
 		"deploy": "bun run build && wrangler deploy",
 		"deploy:preview": "SITE_URL=https://planck-website-preview.watzon.workers.dev bun run build && wrangler deploy --env preview",
 		"deploy:www": "wrangler deploy --config www/wrangler.jsonc",
-		"og": "bun scripts/og.ts"
+		"og": "bun scripts/og.ts",
+		"chroma": "bun scripts/chroma.ts"
 	},
 	"dependencies": {
 		"@astrojs/sitemap": "3.7.4",

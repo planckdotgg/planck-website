@@ -1,0 +1,192 @@
+---
+/** Planck's measured delay laid over the frames of a 60, 120 or 240 fps game, to scale. The rate
+    is a radio group, and CSS alone shows the matching frames. */
+import { GLASS } from '../lib/measured';
+
+const SPAN = 25;
+const pct = (ms: number) => `${(ms / SPAN) * 100}%`;
+const rates = [60, 120, 240].map((fps) => {
+	const frame = 1000 / fps;
+	const share = GLASS.p50 / frame;
+	return {
+		fps,
+		frame: frame.toFixed(1),
+		width: pct(frame),
+		count: Math.ceil(SPAN / frame),
+		says: share < 1 ? `${share.toFixed(2)} of a frame` : `${share.toFixed(1)} frames`,
+	};
+});
+---
+
+<fieldset class="ruler">
+	<legend class="sr-only">Game frame rate</legend>
+	<div class="ruler__top">
+		<div class="ruler__rates">
+			{
+				rates.map((r, i) => (
+					<label>
+						<input type="radio" name="fps" value={r.fps} checked={i === 0} />
+						<span>{r.fps} fps</span>
+					</label>
+				))
+			}
+		</div>
+		{
+			rates.map((r) => (
+				<p class="ruler__says display t-3" data-fps={r.fps}>
+					{r.says} at {r.fps} fps
+				</p>
+			))
+		}
+	</div>
+	<div class="ruler__scale">
+		{
+			rates.map((r) => (
+				<div class="ruler__frames" data-fps={r.fps}>
+					{Array.from({ length: r.count }, (_, i) => (
+						<span style={`width:${r.width}`}>
+							{i === 0 && <span class="ruler__frame">{`One frame, ${r.frame} ms`}</span>}
+						</span>
+					))}
+				</div>
+			))
+		}
+		<div class="ruler__bar" style={`width:${pct(GLASS.p50)}`}>
+			<span><b class="mono">{GLASS.p50.toFixed(1)} ms</b> Planck, median</span>
+		</div>
+		<div class="ruler__tail" style={`width:${pct(GLASS.p99)}`}>
+			<span><b class="mono">{GLASS.p99.toFixed(1)} ms</b> 99th percentile</span>
+		</div>
+	</div>
+</fieldset>
+
+<style>
+	.ruler {
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+	.ruler__top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px 32px;
+		margin-bottom: 28px;
+	}
+	.ruler__rates {
+		display: flex;
+		border: 2px solid var(--on-accent);
+		border-radius: 6px;
+	}
+	.ruler__rates label {
+		position: relative;
+		cursor: pointer;
+	}
+	.ruler__rates input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+	.ruler__rates span {
+		display: block;
+		padding: 9px 20px;
+		font-size: 16px;
+		font-weight: 600;
+		line-height: 26px;
+	}
+	.ruler__rates input:checked + span {
+		background: var(--on-accent);
+		color: var(--text);
+	}
+	.ruler__rates label:has(:focus-visible) {
+		outline: 2px solid var(--on-accent);
+		outline-offset: 4px;
+	}
+	[data-fps] {
+		display: none;
+	}
+	.ruler:has([value='60']:checked) [data-fps='60'],
+	.ruler:has([value='120']:checked) [data-fps='120'],
+	.ruler:has([value='240']:checked) [data-fps='240'] {
+		display: flex;
+	}
+	.ruler__scale {
+		overflow: clip;
+		border-bottom: 2px solid var(--on-accent);
+	}
+	.ruler__frames {
+		height: clamp(88px, 10vw, 148px);
+		border-top: 2px solid var(--on-accent);
+	}
+	.ruler__frames > span {
+		flex-shrink: 0;
+		position: relative;
+		border-right: 2px solid var(--on-accent);
+	}
+	.ruler__frames > span:nth-child(even) {
+		background: #1a0b021f;
+	}
+	.ruler__frame {
+		position: absolute;
+		left: 0;
+		top: 12px;
+		font-size: 16px;
+		font-weight: 600;
+		white-space: nowrap;
+	}
+	.ruler__bar,
+	.ruler__tail {
+		display: flex;
+		align-items: center;
+		height: clamp(72px, 8vw, 116px);
+	}
+	.ruler__bar {
+		padding-inline: clamp(12px, 1.6vw, 24px);
+		background: var(--on-accent);
+		color: var(--text);
+		font-size: 16px;
+		font-weight: 500;
+	}
+	.ruler__bar b {
+		display: block;
+		font-size: clamp(22px, 3.2vw, 48px);
+		font-weight: 500;
+		line-height: 1.15;
+		letter-spacing: -0.04em;
+		white-space: nowrap;
+	}
+	.ruler__tail {
+		height: 48px;
+		border-right: 2px solid var(--on-accent);
+		justify-content: flex-end;
+		padding-right: 14px;
+		font-size: 15px;
+		text-align: right;
+	}
+	.ruler__tail b {
+		margin-right: 6px;
+		font-weight: 500;
+	}
+	@media (max-width: 560px) {
+		.ruler__rates {
+			width: 100%;
+		}
+		.ruler__rates label {
+			flex: 1;
+			text-align: center;
+		}
+		.ruler__rates span {
+			padding-inline: 4px;
+		}
+		.ruler__bar {
+			font-size: 14px;
+			line-height: 20px;
+		}
+	}
+</style>

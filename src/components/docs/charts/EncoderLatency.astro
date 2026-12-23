@@ -20,7 +20,7 @@ const label =
 	<div class="diagram" style="--min: 640px" role="region" tabindex="0" aria-label="Encoder latency chart, scrolls sideways">
 		<svg viewBox="0 0 696 278" width="696" height="278" role="img" aria-label={label} class="svg-mono">
 			<text x="0" y="30" font-size="10" letter-spacing="0.6" fill="#8C919B">1080p120 · HEVC · NV12 FROM BGRA</text>
-			<text x="696" y="30" font-size="10" letter-spacing="0.6" fill="#6E7480" text-anchor="end">p50 / p95 / p99 · ms</text>
+			<text x="696" y="30" font-size="10" letter-spacing="0.6" fill="#8C919B" text-anchor="end">p50 / p95 / p99 · ms</text>
 			<g class="grid" shape-rendering="crispEdges">
 				{
 					Array.from({ length: MAX + 1 }, (_, i) => (
@@ -35,7 +35,7 @@ const label =
 			</g>
 			{
 				[0, 2, 4, 6, 8].map((t) => (
-					<text x={x(t)} y="264" font-size="10" fill="#6E7480" text-anchor="middle">
+					<text x={x(t)} y="264" font-size="10" fill="#8C919B" text-anchor="middle">
 						{t}
 					</text>
 				))
@@ -70,19 +70,19 @@ const label =
 									<rect x={x(p[0]) - 1.5} y={c - 11} width="3" height="22" rx="1" fill="#FF7A1F" />
 									<text x="696" y={c} font-size="10.5" text-anchor="end" dominant-baseline="central">
 										<tspan fill="#F2EFEA" font-weight="600">{fmt(p[0])}</tspan>
-										<tspan fill="#5A606C"> / </tspan>
+										<tspan fill="#8C919B"> / </tspan>
 										<tspan fill="#B6B8BE">{fmt(p[1])}</tspan>
-										<tspan fill="#5A606C"> / </tspan>
+										<tspan fill="#8C919B"> / </tspan>
 										<tspan fill="#8C919B">{fmt(p[2])}</tspan>
 									</text>
 								</>
 							) : (
 								<>
 									<rect x="160.5" y={c - 6.5} width="387" height="13" rx="2" fill="none" stroke="#222630" stroke-dasharray="3 4" />
-									<text x="354" y={c} font-size="10" fill="#5A606C" text-anchor="middle" dominant-baseline="central">
+									<text x="354" y={c} font-size="10" fill="#8C919B" text-anchor="middle" dominant-baseline="central">
 										NO REPO MEASUREMENT
 									</text>
-									<text x="696" y={c} font-size="10.5" fill="#5A606C" text-anchor="end" dominant-baseline="central">
+									<text x="696" y={c} font-size="10.5" fill="#8C919B" text-anchor="end" dominant-baseline="central">
 										— / — / —
 									</text>
 								</>

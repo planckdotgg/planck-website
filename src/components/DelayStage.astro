@@ -1,0 +1,187 @@
+---
+/**
+ * The hero's proof: footage a Mac received from a PC over Planck, cut into bands. Every other
+ * band shows the picture late by the time on the slider, so the delay is something you see.
+ * Without a script it is a still picture with its caption.
+ */
+import { getImage } from 'astro:assets';
+import poster from '../assets/footage/poster.webp';
+import small from '../assets/footage/streamed-480.mp4?url';
+import large from '../assets/footage/streamed-720.mp4?url';
+import { MAX_MS, PLANCK_MS, PLANCK_STOP } from '../lib/delay';
+
+const widths = [640, 960, 1440, 1920];
+const still = await getImage({ src: poster, widths, sizes: '100vw', format: 'webp', quality: 72 });
+---
+
+<div class="delay" data-delay data-large={large} data-small={small}>
+	<div class="delay__bar">
+		<p class="delay__read mono"><span data-read>{PLANCK_MS}</span> ms</p>
+		<label class="delay__label" for="delay-range">
+			<b>PC frame to Mac screen</b>
+			<span data-says>Planck, measured</span>
+		</label>
+		<div class="delay__slide" style={`--at:${PLANCK_STOP / MAX_MS}`}>
+			<input
+				id="delay-range"
+				class="slider"
+				type="range"
+				min="0"
+				max={MAX_MS}
+				step="1"
+				value={PLANCK_STOP}
+				disabled
+				data-range
+			/>
+		</div>
+		<div class="delay__buttons">
+			<button type="button" data-reset hidden>Back to {PLANCK_MS}</button>
+			<button type="button" data-toggle hidden>Play</button>
+		</div>
+	</div>
+	<div class="delay__stage" data-stage>
+		<img
+			src={still.src}
+			srcset={still.srcSet.attribute}
+			sizes="100vw"
+			width="1920"
+			height="1080"
+			alt="Cyberpunk 2077: palm trees and towers against the evening sun, as the Mac received it."
+			fetchpriority="high"
+		/>
+		<video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" data-video></video>
+		<canvas aria-hidden="true" data-canvas></canvas>
+		<p class="delay__tag delay__tag--pc" aria-hidden="true">PC</p>
+		<p class="delay__tag delay__tag--mac" aria-hidden="true">Mac</p>
+	</div>
+</div>
+
+<script>
+	import '../scripts/delay';
+</script>
+
+<style>
+	.delay {
+		--bands: 10;
+	}
+	.delay__bar {
+		display: grid;
+		grid-template-columns: auto auto minmax(200px, 1fr) auto;
+		align-items: center;
+		gap: 12px 32px;
+		min-height: 84px;
+		padding: 14px var(--pad);
+		border-block: 1px solid var(--border);
+	}
+	.delay__read {
+		min-width: 6.4ch;
+		font-size: 34px;
+		font-weight: 500;
+		line-height: 44px;
+		letter-spacing: -0.03em;
+		white-space: nowrap;
+		color: var(--accent);
+	}
+	.delay__label {
+		display: grid;
+		min-width: 232px;
+		font-size: 15px;
+		line-height: 22px;
+		color: var(--text-2);
+	}
+	.delay__label b {
+		font-weight: 600;
+		color: var(--text);
+	}
+	.delay__slide {
+		position: relative;
+	}
+	/* The measured stop, marked on the track. */
+	.delay__slide::before {
+		content: '';
+		position: absolute;
+		left: calc(7px + (100% - 14px) * var(--at) - 1px);
+		top: 0;
+		width: 2px;
+		height: 32px;
+		background: var(--text-3);
+		pointer-events: none;
+	}
+	.delay__buttons {
+		display: flex;
+		justify-content: flex-end;
+		gap: 20px;
+		min-width: 176px;
+	}
+	.delay__buttons button {
+		min-height: 32px;
+		font-size: 15px;
+		font-weight: 600;
+		text-decoration: underline;
+		text-decoration-color: var(--control-edge);
+		text-underline-offset: 5px;
+	}
+	.delay__stage {
+		position: relative;
+		height: clamp(300px, 64vh, 860px);
+		background: var(--well);
+		overflow: clip;
+	}
+	.delay__stage > :is(img, video, canvas) {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.delay__stage > :is(video, canvas) {
+		visibility: hidden;
+	}
+	.delay[data-live] .delay__stage > :is(video, canvas) {
+		visibility: visible;
+	}
+	/* Names the first two bands: the PC's picture, then the Mac's. */
+	.delay__tag {
+		position: absolute;
+		left: 0;
+		display: none;
+		align-items: center;
+		height: calc(100% / var(--bands));
+		padding: 0 14px 0 var(--gutter);
+		background: var(--ground);
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 20px;
+	}
+	.delay[data-live] .delay__tag {
+		display: flex;
+	}
+	.delay__tag--pc {
+		top: 0;
+	}
+	.delay__tag--mac {
+		top: calc(100% / var(--bands));
+		background: var(--accent);
+		color: var(--on-accent);
+	}
+	@media (max-width: 960px) {
+		.delay__bar {
+			grid-template-columns: auto 1fr;
+			gap: 8px 20px;
+		}
+		.delay__slide {
+			grid-column: 1 / -1;
+		}
+		.delay__label {
+			min-width: 0;
+		}
+		.delay__buttons {
+			grid-column: 1 / -1;
+			justify-content: flex-start;
+			min-height: 32px;
+		}
+		.delay__stage {
+			height: clamp(280px, 52vh, 620px);
+		}
+	}
+</style>

@@ -116,11 +116,11 @@ export const DOC_PAGES: DocPage[] = [
 		label: 'Benchmarks',
 		group: 'Core systems',
 		h1: 'Measured latency',
-		lead: 'Every figure here comes from a doc in the repo at `v0.1.0`, measured on one test rig. The rig and its limits are named on every chart.',
+		lead: 'Every figure here comes from a file in the repo, measured on one pair of machines. Each section names what it covers and what it leaves out.',
 		strip: ['RTX 4080', 'RX 6700 XT', 'UHD 770', 'M5 Pro', '2.5GbE LAN'],
 		title: 'Benchmarks · Planck · Docs',
 		description:
-			'Measured Planck latency at v0.1.0: NVENC, AMF and VideoToolbox encode, sub-frame slices, pipeline stages and transport paths, each with rig and source.',
+			'Measured Planck latency: 12.4 ms from PC frame to Mac screen, then encoders, sub-frame slices, pipeline stages and transport paths, each with its source.',
 		og: 'docs-benchmarks.png',
 		ogAlt:
 			'Planck docs card: Measured latency. NVENC encode 1.04 ms, first slice out 0.70 ms, AMF encode 2.78 ms, VideoToolbox decode 0.87 ms.',
