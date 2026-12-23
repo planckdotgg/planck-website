@@ -21,11 +21,11 @@ export interface Moment {
 }
 
 function labelAt(ms: number): string {
-	if (ms >= FLIGHT.decoded) return 'Decoded on the Mac';
-	if (ms >= RECEIVED) return 'The Mac decodes the whole frame';
-	if (ms >= FLIGHT.encoded) return 'The last slice is on its way';
-	if (ms >= FLIGHT.firstSlice) return 'Slices leave while the PC still encodes';
-	return 'The PC encodes the first slice';
+	if (ms >= FLIGHT.decoded) return 'Frame decoded on the Mac';
+	if (ms >= RECEIVED) return 'Mac decodes the assembled frame';
+	if (ms >= FLIGHT.encoded) return 'Final slice in transit over LAN';
+	if (ms >= FLIGHT.firstSlice) return 'Early slices transmit while the PC keeps encoding';
+	return 'PC encodes the first slice';
 }
 
 /** Where one frame is, `ms` after the PC presented it. */

@@ -11,14 +11,14 @@ const figures = [
 	{
 		value: GLASS.p50.toFixed(1),
 		unit: 'ms',
-		what: 'from the PC’s frame to the Mac’s screen, on Destiny 2’s character screen at 5120×1440 and 120 Hz',
+		what: 'median frame-to-screen latency on Destiny 2 at 5120×1440 and 120 Hz (system clocks)',
 	},
 	{
 		value: INPUT.p50.toFixed(2),
 		unit: 'ms',
-		what: 'for a mouse move to reach the PC, in a 1080p stream at 120 fps',
+		what: 'median one-way mouse input latency in a 1080p 120 fps stream',
 	},
-	{ value: '240', unit: 'fps', what: 'is the highest frame rate you can ask for' },
+	{ value: '240', unit: 'fps', what: 'maximum selectable stream frame rate' },
 ];
 
 /** docs/spikes/spike3-transport/RESULTS.md: 1% loss at 240 fps and 100 Mbps, 64 to 70% of frames
@@ -29,36 +29,36 @@ const lost = new Set(Array.from({ length: 36 }, (_, i) => (i * 37 + 11) % 100));
 
 <Base
 	title="Gaming · Planck"
-	description="Play your PC’s games on a Mac or another PC: 12.4 ms to the screen, 10-bit color, HDR10 on macOS, up to 240 fps, controllers with rumble. Free."
+	description="Stream PC games to a Mac or another Windows PC with 12.4 ms median screen latency, 10-bit HDR10 on macOS, up to 240 fps, and controller rumble."
 	active="gaming"
 	og="gaming.png"
-	ogAlt="Planck for games: The PC runs it. You play it here. 12.4 ms from PC frame to Mac screen."
+	ogAlt="Planck for gaming: Run it on your PC, play on any screen. 12.4 ms median latency."
 >
 	<section class="page-head" aria-labelledby="page-title">
-		<h1 id="page-title" class="display t-1">The PC runs it.<br />You play it here.</h1>
+		<h1 id="page-title" class="display t-1">Run it on your PC,<br />play on any screen.</h1>
 		<div class="page-head__row">
 			<p class="lead">
-				Leave the tower where it is loud and warm. Planck puts its games on your Mac or on another
-				Windows PC, with your controller, mouse and voice going back the other way.
+				Keep the loud, hot tower in another room. Planck streams your PC's games to a Mac or another
+				Windows PC while sending mouse, keyboard, controller, and microphone input back.
 			</p>
 			<div class="actions">
-				<a class="btn btn--primary" href="/download">Download for free</a>
+				<a class="btn btn--primary" href="/download">Download Planck</a>
 			</div>
 		</div>
 	</section>
 
 	<figure class="scene">
 		<div class="scene__view">
-			<Image src={red} alt="Cyberpunk 2077: a man in a hat walks through a red-lit bar, as the Mac received it." widths={[720, 1200, 1920]} sizes="100vw" loading="eager" />
-			<Image class="scene__menu" src={menu} alt="Planck’s stream menu: LAN, 12.4 ms, with display, resolution, codec, color, frame rate, bitrate, VSync, sound, clipboard and metrics." widths={[450, 900]} sizes="450px" loading="eager" />
+			<Image src={red} alt="Cyberpunk 2077 streamed to a Mac, showing a character in a hat walking through a red-lit bar." widths={[720, 1200, 1920]} sizes="100vw" loading="eager" />
+			<Image class="scene__menu" src={menu} alt="Planck's in-stream menu showing LAN route, 12.4 ms latency, and controls for display, resolution, codec, color, frame rate, bitrate, VSync, audio, clipboard, and metrics." widths={[450, 900]} sizes="450px" loading="eager" />
 		</div>
 		<figcaption class="note">
-			Cyberpunk 2077 as the Mac received it, with Planck’s stream menu laid over it, showing
-			example values. Ctrl+Alt+O opens the menu while you play.
+			Cyberpunk 2077 streamed to a Mac, overlaid with the in-stream menu (showing sample values).
+			Press Ctrl+Alt+O anytime during a session to open it.
 		</figcaption>
 	</figure>
 
-	<section class="section tone-ember" aria-label="Measured">
+	<section class="section tone-ember" aria-label="Measured latency">
 		<ul class="figures">
 			{
 				figures.map((f) => (
@@ -72,17 +72,18 @@ const lost = new Set(Array.from({ length: 36 }, (_, i) => (i * 37 + 11) % 100));
 			}
 		</ul>
 		<p class="note section__foot">
-			Medians, RTX 4080 to M5 Pro over wired 2.5 GbE. One in a hundred frames took {GLASS.p99.toFixed(1)} ms or
-			longer. <a class="link" href={BENCHMARKS}>Every benchmark</a>
+			Measured from an RTX 4080 to an M5 Pro over wired 2.5 GbE. At the 99th percentile, frames took{' '}
+			{GLASS.p99.toFixed(1)} ms or longer. <a class="link" href={BENCHMARKS}>Full benchmarks</a>
 		</p>
 	</section>
 
 	<section class="section" aria-labelledby="loss-title">
 		<div class="section__head">
-			<h2 id="loss-title" class="display t-2">Lose packets, keep the picture.</h2>
+			<h2 id="loss-title" class="display t-2">Recover dropped packets without stalling</h2>
 			<p class="lead">
-				Planck sends spare data with each frame and works out how much the network needs. The Mac
-				rebuilds what went missing instead of asking for it again.
+				Planck attaches adaptive Reed-Solomon parity to every video slice. When packets drop on the
+				wire, the client reconstructs missing shards right away instead of waiting for a round-trip
+				retransmit.
 			</p>
 		</div>
 		<div class="section__body loss">
@@ -91,7 +92,7 @@ const lost = new Set(Array.from({ length: 36 }, (_, i) => (i * 37 + 11) % 100));
 					{frames.map((i) => <span class:list={{ 'is-lost': lost.has(i) }} />)}
 				</div>
 				<figcaption>
-					<b class="t-3 display">64 to 70 of 100 frames</b> arrive without spare data
+					<b class="t-3 display">64 to 70 of 100 frames</b> arrive intact without FEC
 				</figcaption>
 			</figure>
 			<figure>
@@ -99,69 +100,70 @@ const lost = new Set(Array.from({ length: 36 }, (_, i) => (i * 37 + 11) % 100));
 					{frames.map(() => <span />)}
 				</div>
 				<figcaption>
-					<b class="t-3 display">100 of 100 frames</b> arrive with 20% spare data
+					<b class="t-3 display">100 of 100 frames</b> arrive intact with 20% FEC parity
 				</figcaption>
 			</figure>
 		</div>
 		<p class="note section__foot">
-			Measured at 240 fps and 100 Mbps with 1% of packets dropped on purpose.{' '}
-			<a class="link" href={`${BENCHMARKS}#fec-results`}>Loss results</a>
+			Measured at 240 fps and 100 Mbps with 1% induced packet loss.{' '}
+			<a class="link" href={`${BENCHMARKS}#fec-results`}>FEC results</a>
 		</p>
 	</section>
 
 	<section class="section tone-bone" aria-labelledby="kit-title">
-		<h2 id="kit-title" class="display t-2">What you play with</h2>
+		<h2 id="kit-title" class="display t-2">Video, audio, and peripherals</h2>
 		<dl class="facts section__body">
 			<div>
-				<dt>Picture</dt>
-				<dd>HEVC or AV1, in 10-bit color where both ends have it.</dd>
+				<dt>Video</dt>
+				<dd>HEVC or AV1 with 10-bit color whenever both GPUs support it.</dd>
 			</div>
 			<div>
 				<dt>HDR10</dt>
-				<dd>On a Mac, when the PC’s desktop and the Mac’s display are both in HDR.</dd>
+				<dd>End-to-end HDR10 on macOS when both the host desktop and client display run in HDR.</dd>
 			</div>
 			<div>
 				<dt>Controllers</dt>
 				<dd>
-					Plug one into the machine you play on. A Windows host sees an Xbox-style pad through the
-					ViGEmBus driver, and rumble comes back.
+					Plug a gamepad into your client. Windows hosts expose a virtual Xbox controller through
+					ViGEmBus, complete with rumble feedback.
 				</dd>
 			</div>
 			<div>
-				<dt>Mouse</dt>
-				<dd>Ctrl+Alt+G locks the cursor to the game.</dd>
+				<dt>Relative mouse</dt>
+				<dd>Lock the cursor for FPS and 3D games with Ctrl+Alt+G.</dd>
 			</div>
 			<div>
-				<dt>Sound and voice</dt>
+				<dt>Audio and voice</dt>
 				<dd>
-					Game sound comes to you. Your microphone goes to the PC, into a virtual input such as
-					Steam Streaming Microphone or VB-CABLE.
+					Opus game audio streams to your client, while your microphone routes back into a host
+					virtual input such as Steam Streaming Microphone or VB-CABLE.
 				</dd>
 			</div>
 			<div>
-				<dt>No monitor</dt>
+				<dt>Virtual display</dt>
 				<dd>
-					With the SudoVDA driver on a Windows host, Planck makes a virtual display in your screen’s
-					own size and refresh rate.
+					With the SudoVDA driver on a Windows host, Planck creates a headless virtual monitor
+					matching your client screen's resolution and refresh rate.
 				</dd>
 			</div>
 		</dl>
 		<p class="note section__foot">
-			ViGEmBus and SudoVDA are separate, optional drivers. Planck installs neither.{' '}
-			<a class="link" href={TROUBLESHOOTING}>Setup help</a>
+			ViGEmBus and SudoVDA are optional third-party drivers installed separately.{' '}
+			<a class="link" href={TROUBLESHOOTING}>Setup guide</a>
 		</p>
 	</section>
 
 	<section class="section" aria-labelledby="tune-title">
 		<div class="section__head">
-			<h2 id="tune-title" class="display t-2">Set to Auto. Yours to change.</h2>
+			<h2 id="tune-title" class="display t-2">Auto-tuned to your hardware</h2>
 			<p class="lead">
-				Planck picks the codec, slices, bitrate and pacing from both GPUs and the network between
-				them. Auto-tune goes further: it streams from your PC with each option and keeps the fastest.
+				By default, Planck selects codec, slicing, bitrate, and pacing from both GPUs and the
+				network path. Run Auto-tune to benchmark combinations directly against your host and lock in
+				the fastest profile, or override any control by hand.
 			</p>
 		</div>
 		<figure class="section__body shot" style="--crop: 60% 0">
-			<Image src={settings} alt="Planck’s Video & Display settings, with every value on Auto: codec, chroma, bit depth, resolution, frame rate, bitrate, direct to display, VSync, HDR10, sub-frame slices and virtual display." widths={[720, 1200, 1920]} sizes="(max-width: 767px) 160vw, (max-width: 1632px) 92vw, 1520px" />
+			<Image src={settings} alt="Planck's Video & Display settings screen with options set to Auto for codec, chroma, bit depth, resolution, frame rate, bitrate, direct to display, VSync, HDR10, sub-frame slices, and virtual display." widths={[720, 1200, 1920]} sizes="(max-width: 767px) 160vw, (max-width: 1632px) 92vw, 1520px" />
 		</figure>
 	</section>
 </Base>

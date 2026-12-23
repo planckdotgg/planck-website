@@ -155,25 +155,25 @@ const tag = (label: string, x: number) =>
 const MARKETING: readonly MarketingCard[] = [
 	{
 		name: 'home',
-		headline: ['Your PC’s GPU.', 'Your Mac’s screen.'],
+		headline: ["Your PC's GPU,", "on your Mac's screen."],
 		figure: `${PLANCK_MS} ms`,
 		picture: () => crop('footage/poster.webp', 'centre'),
 	},
 	{
 		name: 'gaming',
-		headline: ['The PC runs it.', 'You play it here.'],
+		headline: ['Run it on your PC,', 'play on any screen.'],
 		figure: `${PLANCK_MS} ms`,
 		picture: () => crop('footage/red.webp', 'centre'),
 	},
 	{
 		name: 'work',
-		headline: ['Your desk,', 'from any room.'],
+		headline: ['Your workstation,', 'from any room.'],
 		picture: chromaStrip,
 		overlay: `${tag('4:2:0', 0)}${tag('4:4:4', W / 2)}`,
 	},
 	{
 		name: 'roadmap',
-		headline: ['What works,', 'and what is next.'],
+		headline: ['What ships today,', 'and what is next.'],
 		picture: () => crop('ui/hosts.webp', 'top'),
 	},
 ];
@@ -182,7 +182,7 @@ const MARKETING: readonly MarketingCard[] = [
 const DOWNLOAD: DocCard = {
 	eyebrow: 'PLANCK / DOWNLOAD',
 	title: ['Download Planck'],
-	summary: 'Client and host for macOS, Windows, and Linux.',
+	summary: 'Desktop client and host for macOS, Windows, and Linux.',
 	telemetry: 'macOS · WINDOWS · LINUX BETA · TWO BINARIES · NO ACCOUNT',
 };
 

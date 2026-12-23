@@ -79,10 +79,13 @@ const label =
 		</svg>
 	</div>
 	<figcaption>
-		Each bar is that stage's own measured cost, drawn from zero, and the benchmarks differ (the label under each stage names its run; SF is sub-frame slices). Capture → encode and decode are p50 at 1080p120 HEVC; the network bar is the median of network p50s across 12 wired 2.5GbE configurations sending synthetic random bytes (not HEVC). The seal + FEC + send bar is the mean of 0.74 ms per frame from the loopback session benchmark, which sends synthetic 78 KB frames and involves no wire, HEVC encode or p50. The stages overlap in flight (sub-frame slices
-		are sealed and sent while the frame is still encoding), so the measured end-to-end p50 of 3.08 ms is
-		less than the sum of the bars. The colours run down Planck's blackbody ramp: the frame leaves the encoder at
-		2000 K and arrives cool at the display.
+		Each bar starts from zero and reports a stage from its own benchmark (SF indicates sub-frame
+		slices). Capture-to-encode and decode are p50s at 1080p120 HEVC; the network bar is the median of
+		network p50s across 12 wired 2.5GbE runs sending synthetic random bytes (not HEVC); seal + FEC +
+		send is a 0.74 ms mean per frame from the loopback session benchmark with synthetic 78 KB frames
+		(not wired, not HEVC, not p50). Because stages overlap in flight as early slices transmit during
+		encoding, the measured 3.08 ms end-to-end p50 is lower than the sum of individual bars. Bar colors
+		follow Planck's blackbody ramp from 2000 K at the encoder to cool tones at the display.
 	</figcaption>
 	<p class="chart__method">
 		<b>Encode / E2E</b> Phase 2 host encode, synthetic LAN, 1080p120 HEVC, 4 sub-frame slices
@@ -95,8 +98,8 @@ const label =
 		standalone VideoToolbox HEVC decode 0.87 ms
 		(<code>phase0-spike2.md:184–194</code>) · <b>Present</b> submit-to-on-screen p50 in a composited 120 Hz
 		CAMetalLayer window, 10.296 ms at 120 fps submit (<code>phase1-latency-audit.md:104–107</code>); Phase 2
-		re-states 8–10 ms and did not change it. These runs stop at the decoded picture; <a href="#glass">PC frame to Mac screen</a> was
-		measured later. Mac load average 6–15 during Phase 2, which inflates client p95/p99.
+		restates 8–10 ms unchanged. These runs stop at the decoded frame; <a href="#glass">PC frame to Mac screen</a> was
+		measured separately later. Mac load average was 6–15 during Phase 2, inflating client p95/p99.
 		<b>Commit</b> <code>v0.1.0</code> (<code>8a3c732</code>).
 	</p>
 </figure>

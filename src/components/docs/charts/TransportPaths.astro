@@ -99,17 +99,17 @@ const label =
 		</svg>
 	</div>
 	<figcaption>
-		Wired direct UDP is the reference path. Tailscale costs about 0.15 ms of extra minimum RTT and 60 bytes
-		per packet, and its tails get long enough that Planck caps it at 100 Mbps direct. Wi-Fi costs about
-		4 ms of median latency before anything else happens.
+		Wired direct UDP is the baseline path. Direct Tailscale adds roughly 0.15 ms of minimum RTT and
+		60 bytes per packet, with long enough tail spikes that Planck caps direct Tailscale at 100 Mbps.
+		Wi-Fi 6 adds about 4 ms of median network latency before encoding or display overhead.
 	</figcaption>
 	<p class="chart__method">
-		<b>Rig</b> bigboi (Windows 11) → M5 Pro (macOS 27.0) · <b>Wired</b> Thunderbolt 2.5GbE; the Wi-Fi 6
-		figures measure the Mac's Wi-Fi downlink · <b>Mode</b> raw AEAD UDP burst, 1100-byte shards on the
-		wired and Tailscale comparison at 100 Mbps, 1360-byte shards on the congestion-control matrix that
-		gives the Wi-Fi range, no induced loss · <b>Tailscale</b> direct WireGuard only: <b>DERP relay was
-		never measured</b> · <b>Source</b> <code>docs/spikes/spike3-transport/RESULTS.md</code> lines 10,
-		20–27, 55, 73–110 · <b>Commit</b> <code>v0.1.0</code> (<code>8a3c732</code>). Repo guidance: prefer
-		direct UDP; treat Tailscale as a fallback at a lower ceiling (<code>RESULTS.md:29</code>).
+		<b>Rig</b> bigboi (Windows 11) → M5 Pro (macOS 27.0) · <b>Wired</b> Thunderbolt 2.5GbE; Wi-Fi 6
+		figures measure the Mac's Wi-Fi downlink · <b>Mode</b> raw AEAD UDP burst, 1100-byte shards for the
+		wired and Tailscale comparison at 100 Mbps, 1360-byte shards for the congestion-control matrix
+		giving the Wi-Fi range, zero induced loss · <b>Tailscale</b> direct WireGuard only: <b>DERP relay has
+		not been benchmarked</b> · <b>Source</b> <code>docs/spikes/spike3-transport/RESULTS.md</code> lines 10,
+		20–27, 55, 73–110 · <b>Commit</b> <code>v0.1.0</code> (<code>8a3c732</code>). Guidance: prefer direct
+		LAN UDP and treat Tailscale as a lower-ceiling remote fallback (<code>RESULTS.md:29</code>).
 	</p>
 </figure>

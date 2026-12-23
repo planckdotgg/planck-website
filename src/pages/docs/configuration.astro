@@ -6,15 +6,15 @@ import Docs from '../../layouts/Docs.astro';
 
 const hostKeys = [
 	['hostID', 'random 16 bytes, hex', 'Stable identity of this host'],
-	['name', 'machine name', 'What clients list the host as'],
+	['name', 'machine name', 'Host name displayed in clients'],
 	['controlPort', '41001', 'QUIC control; must differ from mediaPort'],
 	['mediaPort', '41002', 'UDP media'],
 	['discoveryPort', '41000', '0 turns discovery off'],
 	['display', 'primary display', 'Display ID to capture'],
-	['adapter', 'the display’s GPU', 'Encoding GPU, by name or vendor'],
+	['adapter', "the display's GPU", 'Encoding GPU, by name or vendor'],
 	['vddPrimary', 'false', 'Make the virtual display primary'],
 	['fixedPIN', 'unset', 'A fixed 6-digit PIN instead of a rotating one'],
-	['noInput', 'false', 'Ignore client keyboard, mouse and gamepad'],
+	['noInput', 'false', 'Ignore client keyboard, mouse, and gamepad input'],
 	['clipboard', 'both', 'both, host-to-client, client-to-host, off'],
 	['codec', 'hevc', 'h264, hevc, av1'],
 	['chroma', 'nv12', 'nv12, p010, yuv444, yuv444p10'],
@@ -25,8 +25,8 @@ const hostKeys = [
 	['certPath, keyPath', 'host-cert.pem, host-key.pem', 'In the config directory'],
 	['policy', '{}', 'Per-policy overrides of the stream resolver'],
 	['audioDevice', 'unset', ''],
-	['audioExcludeApps', 'none', 'Apps left out of streamed audio'],
-	['virtualMic', 'unset', 'Virtual input device for the client’s microphone'],
+	['audioExcludeApps', 'none', 'Applications excluded from streamed audio'],
+	['virtualMic', 'unset', "Virtual input device for the client's microphone"],
 	['stayAwake', 'false', ''],
 	['lockOnDisconnect', 'false', ''],
 	['muteSpeakers', 'false', ''],
@@ -47,7 +47,7 @@ const clientKeys = [
 		'{}',
 		'Paired hosts: fingerprint, name, pairing time, last LAN and Tailscale address',
 	],
-	['deviceName', '', 'What hosts list this client as'],
+	['deviceName', '', 'Client name displayed on hosts'],
 	['hostAliases', '', ''],
 	['overrides, hostOverrides', '', 'Global and per-host stream overrides'],
 	['audioVolume, audioMuted', '', ''],
@@ -81,20 +81,20 @@ const hostFlags = [
 	['-slices', '', 'FEC slices per frame, 1 to 16'],
 	['-subframe', 'false', 'Send slices as the encoder finishes them; needs -slices 2 or more'],
 	['-subframe-slices', 'auto', 'Policy: auto, 1, 4, 8'],
-	['-vdd', 'auto', 'SudoVDA virtual display at the client’s size: auto, on, off'],
+	['-vdd', 'auto', "SudoVDA virtual display matching the client's size: auto, on, off"],
 	['-vdd-gpu', '', 'GPU that renders the virtual display and encodes (4080, Radeon)'],
 	['-vdd-primary', 'false', 'Make the virtual display primary'],
 	['-display', 'primary', 'Display ID to capture'],
-	['-adapter', 'display’s GPU', 'Encoding GPU by name or vendor (NVIDIA, AMD, Intel)'],
+	['-adapter', "display's GPU", 'Encoding GPU by name or vendor (NVIDIA, AMD, Intel)'],
 	['-pin', 'random', 'Fixed 6-digit pairing PIN'],
 	['-name', 'host.json name', 'Host name for this run'],
 	['-set-name', '', 'Rename the host and keep it in host.json'],
-	['-no-input', 'false', 'Ignore client keyboard, mouse and gamepad'],
+	['-no-input', 'false', 'Ignore client keyboard, mouse, and gamepad input'],
 	['-no-audio', 'false', 'Do not capture or stream audio'],
 	[
 		'-audio-exclude-pids',
 		'',
-		'Processes left out of streamed audio (macOS; Windows leaves out only Planck)',
+		'Processes excluded from streamed audio (macOS; Windows excludes only Planck)',
 	],
 	['-mic-device', 'auto', 'Virtual input device; off refuses the microphone'],
 	['-clipboard', 'both', 'both, host-to-client, client-to-host, off'],
@@ -117,7 +117,7 @@ const clientFlags = [
 	['-bitrate', '0', 'Maximum kbps, for hosts that do not resolve the stream'],
 	['-bitrate-mbps', '0 (auto)', 'Video bitrate in Mbps'],
 	['-slices', 'auto', 'auto, 1, 4, 8'],
-	['-vdd', 'auto', 'Host virtual display at this screen’s size'],
+	['-vdd', 'auto', "Host virtual display matching this screen's size"],
 	['-vdd-gpu', '', 'Host GPU that renders the virtual display and encodes'],
 	['-nvenc-split', 'auto', 'NVENC two-engine split: auto, on, off'],
 	['-direct-display', 'auto', 'macOS full-screen direct-to-display: auto, on, off'],
@@ -138,7 +138,7 @@ const headlessFlags = [
 	['-connect', '', 'host[:port]'],
 	['-discover', '', 'Find the host by name or ID on the LAN and tailnet; race its paths'],
 	['-discovery-addrs', '', 'Comma-separated ip:port to probe instead of listening'],
-	['-pin', '', 'The host’s 6-digit PIN, the first time'],
+	['-pin', '', "The host's 6-digit PIN on first connection"],
 	['-duration', '10s', 'How long to stream'],
 	['-timeout', '15s', 'How long discovery and the handshake may take'],
 	['-path-mode', 'auto', 'auto, lan, tailscale; fails on any other path'],
@@ -146,7 +146,7 @@ const headlessFlags = [
 	['-silent-audio', 'false', 'Receive and decode audio, play none'],
 	['-input-probe', 'false', 'Send a zero mouse move every -input-probe-every'],
 	['-input-probe-every', '1s', ''],
-	['-mic-tone', 'false', 'Send a 440 Hz tone into the host’s virtual microphone'],
+	['-mic-tone', 'false', "Send a 440 Hz tone into the host's virtual microphone"],
 	['-json', 'false', 'Print the summary as JSON'],
 ] as const;
 
@@ -202,14 +202,14 @@ const hostJson = `{
 			<thead><tr><th scope="col">File</th><th scope="col">Holds</th></tr></thead>
 			<tbody>
 				<tr><td><code>host.json</code></td><td>Host settings</td></tr>
-				<tr><td><code>client.json</code></td><td>App settings, paired hosts, hotkeys, the telemetry switch</td></tr>
+				<tr><td><code>client.json</code></td><td>App settings, paired hosts, hotkeys, and the telemetry switch</td></tr>
 				<tr><td><code>host-cert.pem</code>, <code>host-key.pem</code></td><td>The host's self-signed certificate and key</td></tr>
-				<tr><td><code>paired-clients.json</code></td><td>Client fingerprints this host has paired</td></tr>
+				<tr><td><code>paired-clients.json</code></td><td>Client fingerprints paired with this host</td></tr>
 				<tr><td><code>telemetry.json</code></td><td>The random install ID and whether the first launch was counted</td></tr>
 			</tbody>
 		</table>
 	</Table>
-	<p>Uninstalling on Windows keeps this directory, so a reinstall keeps its pairings.</p>
+	<p>Uninstalling on Windows keeps this directory so reinstalls preserve existing pairings.</p>
 
 	<h2 id="host-json">Host settings</h2>
 	<p>A <code>host.json</code> with the defaults written out:</p>
@@ -223,14 +223,14 @@ const hostJson = `{
 		</table>
 	</Table>
 	<p>
-		The host validates <code>codec</code> and <code>chroma</code> against the lists above, rejects a PIN
-		that is not 6 digits, and refuses a config whose control and media ports match.
+		The host validates <code>codec</code> and <code>chroma</code> against the lists above, rejects any
+		PIN that is not 6 digits, and refuses a config where control and media ports match.
 	</p>
 
 	<h2 id="client-json">Client settings</h2>
 	<p>
-		The app writes <code>client.json</code> from Settings; editing it by hand works too. Missing keys take
-		their defaults.
+		The desktop app writes <code>client.json</code> from Settings, and you can also edit it by hand.
+		Omitted keys fall back to their defaults.
 	</p>
 	<Table label="client.json keys">
 		<table>
@@ -242,7 +242,7 @@ const hostJson = `{
 	</Table>
 
 	<h2 id="host-flags">planck-host flags</h2>
-	<p>Flags apply to one run. <code>-set-name</code> is the one that writes back to <code>host.json</code>.</p>
+	<p>CLI flags apply for one run only, except <code>-set-name</code>, which writes back to <code>host.json</code>.</p>
 	<Table label="planck-host flags">
 		<table>
 			<thead><tr><th scope="col">Flag</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
@@ -252,8 +252,8 @@ const hostJson = `{
 		</table>
 	</Table>
 	<Callout kind="caveat">
-		The help text of <code>-codec</code> mentions <code>auto</code>, but the default is
-		<code>hevc</code>. Pass <code>-codec auto</code> to let the host choose.
+		Although <code>-codec</code> help text mentions <code>auto</code>, the flag defaults to{' '}
+		<code>hevc</code>. Pass <code>-codec auto</code> explicitly to let the host choose.
 	</Callout>
 
 	<h2 id="client-flags">planck-client flags</h2>
@@ -268,8 +268,8 @@ const hostJson = `{
 
 	<h3 id="headless">Headless mode</h3>
 	<p>
-		<code>-headless</code> streams without a window and prints a summary, for benchmarks and scripted
-		checks. It never sends telemetry.
+		<code>-headless</code> connects without opening a window and prints a summary for benchmarks and
+		scripted checks. Headless mode never sends telemetry.
 	</p>
 	<Table label="Headless flags">
 		<table>
@@ -289,9 +289,9 @@ planck-client -headless -connect 192.0.2.10:41001 -path-mode lan -silent-audio`}
 
 	<h2 id="hotkeys">Hotkeys</h2>
 	<p>
-		In-stream chords use Ctrl+Alt so that Cmd and the Windows key reach the host. Change them in
-		Settings or in <code>client.json</code> under <code>hotkeys</code>; reserved and conflicting chords are
-		refused.
+		In-stream hotkeys use Ctrl+Alt chords so Cmd and the Windows key pass through to the host.
+		Customize bindings in Settings or in <code>client.json</code> under <code>hotkeys</code>; reserved
+		and conflicting chords are rejected.
 	</p>
 	<Table label="Default hotkeys">
 		<table>
@@ -326,12 +326,12 @@ planck-client -headless -connect 192.0.2.10:41001 -path-mode lan -silent-audio`}
 		</table>
 	</Table>
 	<Callout kind="warning">
-		H.264 encodes on NVENC only, and no client can decode it. Choosing <code>h264</code> on either binary
-		produces a stream the client cannot show. Use HEVC (the default) or AV1.
+		H.264 encodes only on NVENC, and neither client implements an H.264 decoder. Selecting{' '}
+		<code>h264</code> produces a stream the client cannot display; use HEVC (the default) or AV1.
 	</Callout>
 	<p>
-		4:4:4 needs an encoder that reports it: NVENC (HEVC, and H.264 per its probe) or oneVPL (HEVC). AMF
-		and VideoToolbox stay at 4:2:0. The client's <code>-hdr10 auto</code> turns HDR10 on where both ends
-		and the host desktop have HDR, which today means a macOS client.
+		4:4:4 requires an encoder that reports support: NVENC (HEVC, and H.264 per its probe) or oneVPL
+		(HEVC). AMF and VideoToolbox stay at 4:2:0. On clients, <code>-hdr10 auto</code> enables HDR10
+		whenever both endpoints and the host desktop run in HDR, which currently means a macOS client.
 	</p>
 </Docs>

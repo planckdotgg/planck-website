@@ -12,26 +12,27 @@ import { organization, softwareApplication, website } from '../lib/seo';
 import { BENCHMARKS, PRIVACY, REPO } from '../lib/site';
 
 const description =
-	'Free, open-source game and desktop streaming between your own PC and Mac. 12.4 ms from PC frame to Mac screen, measured. No account.';
+	'Open-source game and desktop streaming between your PC and Mac. 12.4 ms median latency to the screen, with no account or subscription.';
 const site = Astro.site ?? new URL('https://planck.gg');
 ---
 
 <Base
-	title="Planck · Your PC’s GPU on your Mac’s screen"
+	title="Planck · Your PC's GPU on your Mac's screen"
 	description={description}
-	ogAlt="Planck: Your PC’s GPU. Your Mac’s screen. 12.4 ms from PC frame to Mac screen."
+	ogAlt="Planck: Your PC's GPU, on your Mac's screen. 12.4 ms median latency from PC frame to Mac screen."
 	jsonLd={[organization(site), website(site), softwareApplication(site, description)]}
 >
 	<section class="hero" aria-labelledby="hero-title">
 		<div class="hero__copy">
-			<h1 id="hero-title" class="display t-giant">Your PC’s GPU.<br />Your Mac’s screen.</h1>
+			<h1 id="hero-title" class="display t-giant">Your PC's GPU,<br />on your Mac's screen.</h1>
 			<div class="page-head__row">
 				<p class="lead">
-					Planck streams games and desktops between your own machines. A frame reaches the Mac in
-					less time than a 60 fps game takes to draw the next one.
+					Planck streams games and desktops directly between your machines. At 12.4 ms median
+					latency, a frame reaches your Mac in less time than a 60 fps game takes to render the next
+					one.
 				</p>
 				<div class="actions">
-					<a class="btn btn--primary" href="/download">Download for free</a>
+					<a class="btn btn--primary" href="/download">Download Planck</a>
 					<a class="btn btn--quiet" href={REPO}>Source on GitHub</a>
 				</div>
 			</div>
@@ -39,25 +40,24 @@ const site = Astro.site ?? new URL('https://planck.gg');
 		<DelayStage />
 		<div class="hero__notes">
 			<p class="note">
-				Drag the slider. Every other band shows the picture that much later. This is Cyberpunk 2077
-				as the Mac received it from the PC, streamed at 2560×1440 with a 120 fps target. The clip
-				plays at 60 fps, so the delay moves in whole frames of 16.7 ms.
+				Drag the slider to add delay to every other horizontal band. The footage is Cyberpunk 2077
+				captured on the Mac over a 2560×1440, 120 fps Planck stream. Because the browser clip plays
+				at 60 fps, visible shifts step in 16.7 ms frame increments.
 			</p>
 			<p class="note">
-				12.4 ms is the median for Destiny 2’s character screen at 5120×1440 and 120 Hz, full screen in
-				10-bit HEVC, from an RTX 4080 to an M5 Pro over wired 2.5 GbE. <a class="link" href={`${BENCHMARKS}#glass`}
-					>How it was measured</a
-				>
+				The 12.4 ms figure is the median PC-to-Mac latency measured on Destiny 2's character screen
+				at 5120×1440 and 120 Hz (full screen, 10-bit HEVC, RTX 4080 to M5 Pro over wired 2.5 GbE,
+				system clocks). <a class="link" href={`${BENCHMARKS}#glass`}>How we measured it</a>
 			</p>
 		</div>
 	</section>
 
 	<section class="section tone-ember" aria-labelledby="ruler-title">
 		<div class="section__head">
-			<h2 id="ruler-title" class="display t-2">On screen before the next frame is drawn.</h2>
+			<h2 id="ruler-title" class="display t-2">Faster than a single 60 fps frame</h2>
 			<p class="lead">
-				At 60 fps a game shows a new frame every 16.7 ms. Pick the rate you play at and see how much
-				of it Planck takes.
+				A 60 fps game renders a new frame every 16.7 ms. Switch between refresh rates to compare
+				Planck's 12.4 ms median latency against your frame budget.
 			</p>
 		</div>
 		<div class="section__body"><FrameRuler /></div>
@@ -65,41 +65,42 @@ const site = Astro.site ?? new URL('https://planck.gg');
 
 	<section class="section" aria-labelledby="flight-title">
 		<div class="section__head">
-			<h2 id="flight-title" class="display t-2">The top of the frame leaves before the bottom is encoded.</h2>
+			<h2 id="flight-title" class="display t-2">The top of the frame leaves before the bottom finishes encoding</h2>
 			<p class="lead">
-				NVENC hands Planck the first quarter of the picture after 0.8 ms. It goes out at once, while
-				the GPU works on the rest.
+				With sub-frame slicing, NVENC outputs the first quarter of a frame in 0.8 ms. Planck seals
+				and sends it immediately while the GPU encodes the rest.
 			</p>
 		</div>
 		<div class="section__body"><SliceFlight /></div>
 		<p class="note section__foot">
-			Medians for a test pattern at 1080p and 120 fps in four slices, RTX 4080 to M5 Pro over wired
-			2.5 GbE. The run ends at the decoded picture; drawing it and reaching the glass come on top,
-			and are part of the 12.4 ms. <a class="link" href={BENCHMARKS}>All benchmarks</a>
+			Medians from a 1080p 120 fps test pattern split into four slices (RTX 4080 to M5 Pro over
+			wired 2.5 GbE). This trace stops at the decoded frame; client compositing and display scanout
+			account for the rest of the 12.4 ms total. <a class="link" href={BENCHMARKS}>All benchmarks</a>
 		</p>
 	</section>
 
 	<section class="uses" aria-label="What Planck is for">
 		<article class="use use--play">
-			<Image src={bar} alt="Cyberpunk 2077: a neon-lit bar, as the Mac received it." widths={[640, 960, 1440]} sizes="(max-width: 960px) 100vw, 50vw" />
+			<Image src={bar} alt="Cyberpunk 2077 streamed to a Mac, showing a neon-lit bar." widths={[640, 960, 1440]} sizes="(max-width: 960px) 100vw, 50vw" />
 			<div class="use__copy">
 				<h2 class="display t-2">Play</h2>
 				<p class="lead">
-					10-bit color, up to 240 fps, HDR10 on a Mac. Controllers with rumble. The PC can stay in
-					the other room.
+					Stream at up to 240 fps with 10-bit color, HDR10 on macOS, and controller rumble while the
+					tower stays in another room.
 				</p>
-				<a class="link" href="/gaming">Planck for games</a>
+				<a class="link" href="/gaming">Planck for gaming</a>
 			</div>
 		</article>
 		<article class="use use--work tone-bone">
 			<Chroma id="home-chroma">
-				Real pixels, enlarged. 4:2:0 video keeps one color for every four pixels. 4:4:4 keeps them all.
+				Enlarged capture pixels. Standard 4:2:0 video shares one chroma sample across four pixels,
+				while 4:4:4 preserves full color per pixel.
 			</Chroma>
 			<div class="use__copy">
 				<h2 class="display t-2">Work</h2>
 				<p class="lead">
-					Full 4:4:4 color over a wired LAN, every monitor one shortcut away, and a clipboard that goes
-					both ways.
+					Sharp 4:4:4 text over wired LAN, instant switching across all host monitors, and two-way
+					clipboard sync.
 				</p>
 				<a class="link" href="/work">Planck for work</a>
 			</div>
@@ -109,54 +110,55 @@ const site = Astro.site ?? new URL('https://planck.gg');
 	<section class="section" aria-labelledby="hosts-title">
 		<div class="hosts">
 			<div class="hosts__copy">
-				<h2 id="hosts-title" class="display t-2">Your machines are already in the list.</h2>
+				<h2 id="hosts-title" class="display t-2">Your machines show up automatically</h2>
 				<p class="lead">
-					Planck finds hosts on your network and your Tailscale tailnet. The stream runs straight
-					between your devices, with nothing to sign up for.
+					Planck discovers hosts on your local network and across your Tailscale tailnet, then
+					streams directly between your devices without an account.
 				</p>
 			</div>
 			<dl class="facts">
 				<div>
-					<dt>At home</dt>
-					<dd>Over the LAN. Pair once with a six-digit PIN.</dd>
+					<dt>On your LAN</dt>
+					<dd>Automatic local discovery. Pair once with a six-digit PIN.</dd>
 				</div>
 				<div>
-					<dt>Away</dt>
-					<dd>Over Tailscale. Your own devices connect with no PIN.</dd>
+					<dt>Over Tailscale</dt>
+					<dd>Your own tailnet devices authenticate automatically without a PIN.</dd>
 				</div>
 				<div>
-					<dt>Reachable both ways</dt>
-					<dd>Planck takes the LAN.</dd>
+					<dt>Both available</dt>
+					<dd>Planck chooses the direct LAN route automatically.</dd>
 				</div>
 			</dl>
 		</div>
 		<figure class="section__body shot" style="--crop: 13% 0">
-			<Image src={hosts} alt="The Planck app’s Hosts screen: gaming-pc and studio-mac on the LAN, office-pc over Tailscale, each with its round-trip time and a Connect button." widths={[720, 1120, 1680, 2240]} sizes="(max-width: 767px) 200vw, (max-width: 1632px) 92vw, 1520px" />
-			<figcaption class="note">The Planck app, with example hosts.</figcaption>
+			<Image src={hosts} alt="The Planck desktop app's Hosts screen listing gaming-pc and studio-mac on the LAN and office-pc over Tailscale, each with its round-trip time and a Connect button." widths={[720, 1120, 1680, 2240]} sizes="(max-width: 767px) 200vw, (max-width: 1632px) 92vw, 1520px" />
+			<figcaption class="note">The Planck desktop app showing LAN and Tailscale hosts.</figcaption>
 		</figure>
 	</section>
 
 	<section class="section tone-well" aria-labelledby="gpu-title">
 		<div class="section__head">
-			<h2 id="gpu-title" class="display t-2">NVIDIA. AMD. Intel. Apple.</h2>
+			<h2 id="gpu-title" class="display t-2">Hardware encoding across every major GPU</h2>
 			<p class="lead">
-				Planck drives each maker’s own hardware encoder, straight from Go. This is how long one
-				1080p HEVC frame takes at 120 fps.
+				Planck calls each vendor's hardware encoder API directly from pure Go, timed below on a
+				1080p HEVC frame at 120 fps.
 			</p>
 		</div>
 		<div class="section__body"><Encoders /></div>
 		<p class="note section__foot">
-			Medians, each on the part named. NVIDIA and AMD were measured in a live stream, Apple in the
-			encoder alone.
+			Median encode latency per GPU. NVIDIA and AMD were timed during live streams, and Apple
+			VideoToolbox was timed standalone. Intel oneVPL is supported but has not been benchmarked yet.
 		</p>
 	</section>
 
 	<section class="section end" aria-labelledby="end-title">
-		<h2 id="end-title" class="display t-giant">Free.<br />Open source.<br />No account.</h2>
+		<h2 id="end-title" class="display t-giant">Free and open source.<br />No account needed.</h2>
 		<div class="page-head__row">
 			<p class="lead">
-				Pure Go, Apache-2.0, no paid tier. Release builds count installs and streams,
-				anonymously. <a class="link" href={PRIVACY}>One switch turns that off</a>
+				Written in pure Go under the Apache-2.0 license, with every core feature free. Official
+				release builds send minimal anonymous usage counts that you can disable with one toggle.{' '}
+				<a class="link" href={PRIVACY}>Privacy &amp; telemetry</a>
 			</p>
 			<div class="actions">
 				<a class="btn btn--primary" href="/download">Download Planck</a>

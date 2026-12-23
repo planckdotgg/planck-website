@@ -94,18 +94,18 @@ const label =
 		</svg>
 	</div>
 	<figcaption>
-		Slicing does not make the frame encode faster; it makes the first bytes leave sooner. Eight sub-frame
-		slices put the first slice on the wire at 0.70 ms while the whole frame still takes 1.51 ms. Split
-		encode is the separate win: it cuts the whole-frame p50 by about a quarter to a third, at the cost of
-		roughly a third more bits.
+		Sub-frame slicing does not shorten total encode time; it lets the first bytes hit the wire sooner.
+		With eight slices, the first slice transmits at 0.70 ms while the full frame still finishes at
+		1.51 ms. Split encode reduces whole-frame p50 by roughly a quarter to a third at the cost of about
+		one third more bitrate.
 	</figcaption>
 	<p class="chart__method">
 		<b>Block A</b> Phase 0 spike 2, bigboi RTX 4080, 1080p240 HEVC NV12 from BGRA, <i>back-to-back</i>
 		(GPU boosted) · <b>Source</b> <code>docs/spikes/phase0-spike2.md</code> lines 94–103. <b>Block B</b>
 		Phase 2 host encode, synthetic LAN · <b>Source</b> <code>docs/perf/phase2-results.md</code> lines
-		22–27. <b>These are two different harnesses</b>: A's 1-slice p50 (1.41 ms) and B's 1-slice base p50
-		(1.36 ms) are not the same test and must not be compared directly. Split encode costs about a third
-		larger frames at p50 and up to 75% at p95 (<code>docs/perf/phase2-results.md:50</code>).
+		22–27. <b>Different harnesses</b>: Block A's 1-slice p50 (1.41 ms) and Block B's 1-slice base p50
+		(1.36 ms) come from separate tests and should not be compared directly. Split encode produces frames
+		roughly one third larger at p50 and up to 75% larger at p95 (<code>docs/perf/phase2-results.md:50</code>).
 		<b>Commit</b> <code>v0.1.0</code> (<code>8a3c732</code>).
 	</p>
 </figure>

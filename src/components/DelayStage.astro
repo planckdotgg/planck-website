@@ -18,8 +18,8 @@ const still = await getImage({ src: poster, widths, sizes: '100vw', format: 'web
 	<div class="delay__bar">
 		<p class="delay__read mono"><span data-read>{PLANCK_MS}</span> ms</p>
 		<label class="delay__label" for="delay-range">
-			<b>PC frame to Mac screen</b>
-			<span data-says>Planck, measured</span>
+			<b>PC-to-Mac latency</b>
+			<span data-says>Measured on Planck</span>
 		</label>
 		<div class="delay__slide" style={`--at:${PLANCK_STOP / MAX_MS}`}>
 			<input
@@ -35,7 +35,7 @@ const still = await getImage({ src: poster, widths, sizes: '100vw', format: 'web
 			/>
 		</div>
 		<div class="delay__buttons">
-			<button type="button" data-reset hidden>Back to {PLANCK_MS}</button>
+			<button type="button" data-reset hidden>Reset to {PLANCK_MS} ms</button>
 			<button type="button" data-toggle hidden>Play</button>
 		</div>
 	</div>
@@ -46,7 +46,7 @@ const still = await getImage({ src: poster, widths, sizes: '100vw', format: 'web
 			sizes="100vw"
 			width="1920"
 			height="1080"
-			alt="Cyberpunk 2077: palm trees and towers against the evening sun, as the Mac received it."
+			alt="Cyberpunk 2077 streamed to a Mac, showing palm trees and city towers against an evening sky."
 			fetchpriority="high"
 		/>
 		<video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" data-video></video>

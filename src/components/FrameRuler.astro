@@ -45,14 +45,14 @@ const rates = [60, 120, 240].map((fps) => {
 				<div class="ruler__frames" data-fps={r.fps}>
 					{Array.from({ length: r.count }, (_, i) => (
 						<span style={`width:${r.width}`}>
-							{i === 0 && <span class="ruler__frame">{`One frame, ${r.frame} ms`}</span>}
+							{i === 0 && <span class="ruler__frame">{`1 frame (${r.frame} ms)`}</span>}
 						</span>
 					))}
 				</div>
 			))
 		}
 		<div class="ruler__bar" style={`width:${pct(GLASS.p50)}`}>
-			<span><b class="mono">{GLASS.p50.toFixed(1)} ms</b> Planck, median</span>
+			<span><b class="mono">{GLASS.p50.toFixed(1)} ms</b> Planck median</span>
 		</div>
 		<div class="ruler__tail" style={`width:${pct(GLASS.p99)}`}>
 			<span><b class="mono">{GLASS.p99.toFixed(1)} ms</b> 99th percentile</span>

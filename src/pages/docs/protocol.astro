@@ -23,14 +23,14 @@ const header = [
 const kinds = [
 	['0x11', 'KindVideo', 'Video shard'],
 	['0x12', 'KindAudio', 'Opus packet'],
-	['0x13', 'KindInput', 'Keyboard, mouse and gamepad input'],
+	['0x13', 'KindInput', 'Keyboard, mouse, and gamepad input'],
 	['0x14', 'KindRumble', 'Gamepad rumble'],
 	['0x15', 'KindPing', 'Clock offset probe'],
 	['0x16', 'KindPong', 'Clock offset reply'],
 	[
 		'0x17',
 		'KindFeedback',
-		'Client’s per-frame report: arrival time and shard counts, the host’s loss signal',
+		"Client's per-frame report: arrival time and shard counts used as the host's loss signal",
 	],
 ] as const;
 ---
@@ -38,13 +38,14 @@ const kinds = [
 <Docs slug="protocol">
 	<h2 id="two-planes">Two planes</h2>
 	<p>
-		Planck splits a session into a control plane and a media plane. Control runs over one QUIC
-		connection: pairing, negotiation, stats, key derivation and the clipboard, which gets its own QUIC
-		stream. Media (video, audio, input, gamepad) runs over raw UDP datagrams sealed with AES-128-GCM.
-		Tailscale's LocalAPI carries no traffic: it only supplies discovery, peer identity and path facts. The repo's transport spike chose this
-		split: across 12 wired configurations, raw sealed UDP had a median network p50 of 1.28 ms against
-		1.75 ms for quic-go datagrams, and quic-go's congestion control stalled on Wi-Fi in 2 of 12 runs
-		(<code>docs/spikes/spike3-transport/RESULTS.md</code>).
+		Planck splits each session into a control plane and a media plane. Control runs over a single QUIC
+		connection carrying pairing, negotiation, stats, key derivation, and clipboard transfers (on a
+		dedicated QUIC stream). Media (video, audio, input, and gamepad rumble) runs over raw UDP datagrams
+		sealed with AES-128-GCM. Tailscale's LocalAPI carries no media traffic; it provides only discovery,
+		peer identity, and path metadata. We chose raw sealed UDP after benchmarking both transports:
+		across 12 wired configurations, sealed UDP averaged 1.28 ms median network latency versus 1.75 ms
+		for <code>quic-go</code> datagrams, and <code>quic-go</code> congestion control stalled on Wi-Fi in
+		2 of 12 runs (<code>docs/spikes/spike3-transport/RESULTS.md</code>).
 	</p>
 	<Table label="Default ports">
 		<table>
@@ -59,8 +60,8 @@ const kinds = [
 		</table>
 	</Table>
 	<p>
-		The ports sit below 47981 to 48500, the range Sunshine uses. A host refuses a config where the
-		control and media ports are the same.
+		These ports sit below Sunshine's 47981-48500 range. A host rejects any configuration where the
+		control and media ports are identical.
 	</p>
 
 	<h2 id="control">Control: QUIC</h2>
@@ -73,10 +74,10 @@ const kinds = [
 
 	<h2 id="media-keys">Media keys and sealing</h2>
 	<p>
-		The media keys come from the TLS 1.3 exporter of the control connection (RFC 8446 §7.5) with the label
-		<code>EXPORTER-planck-media-v1</code>. The cipher suite byte is bound into the exporter context. The
-		exporter yields one key and one 12-byte IV per direction, client to host and host to client, so the
-		media keys belong to that one control session.
+		Media keys are derived from the control connection's TLS 1.3 exporter (RFC 8446 §7.5) with the
+		label <code>EXPORTER-planck-media-v1</code> and the cipher suite byte bound into the context. The
+		exporter outputs an independent key and 12-byte IV for each direction, binding media encryption to
+		that specific control session.
 	</p>
 	<Table label="Sealed datagram overhead">
 		<table>
@@ -152,14 +153,15 @@ const kinds = [
 		128 data shards; a larger slice splits into up to 32 blocks.
 	</p>
 	<ul>
-		<li><strong>Target:</strong> the smallest parity count <em>k</em> for which the chance of losing more than <em>k</em> shards in a block, at the smoothed loss estimate, is under 10<sup>−3</sup>. Parity is capped at 100% of data.</li>
-		<li><strong>Tracking:</strong> loss is averaged over a 2,000-shard window and tracked rising four times faster than falling. Below 0.1% loss a path counts as clean, and the first loss on a clean path sets the estimate at once.</li>
-		<li><strong>Floor:</strong> <code>FECMinLoss</code> keeps some parity on clean paths, and keyframes always carry at least one parity shard.</li>
+		<li><strong>Target:</strong> the smallest parity count <em>k</em> keeping the probability of losing more than <em>k</em> shards in a block below 10<sup>−3</sup> at the smoothed loss rate, capped at 100% of data shards.</li>
+		<li><strong>Tracking:</strong> loss is averaged over a 2,000-shard window and reacts four times faster to rising loss than falling loss. Links below 0.1% loss are treated as clean, and the first dropped shard on a clean path updates the estimate immediately.</li>
+		<li><strong>Floor:</strong> <code>FECMinLoss</code> maintains baseline parity on clean links, and keyframes always carry at least one parity shard.</li>
 	</ul>
 	<p>
-		In the transport spike (240 fps, 100 Mbps, wired LAN), 1% loss with no FEC delivered 66 to 70% of
-		frames; 20% parity delivered all of them. At 5% loss small per-slice blocks needed about 40% parity,
-		and the adaptive policy chose 39.6% and delivered 99.8 to 99.9%. On a clean link it used 2.6 to 10%.
+		In transport benchmarks (240 fps, 100 Mbps, wired LAN), 1% packet loss without FEC delivered 66 to
+		70% of frames, whereas 20% parity delivered 100%. At 5% loss, small per-slice blocks required about
+		40% parity; the adaptive policy converged on 39.6% and delivered 99.8 to 99.9% of frames, while
+		using 2.6 to 10% parity on clean links.
 	</p>
 
 	<h2 id="rate-control">Rate control</h2>
@@ -174,23 +176,23 @@ const kinds = [
 				<tr><th scope="col">Path</th><th scope="col">How it is detected</th><th scope="col" class="num">Ceiling</th><th scope="col">Where</th></tr>
 			</thead>
 			<tbody>
-				<tr><td>LAN</td><td>Loopback, private or link-local address</td><td class="num">300<span class="u">Mbps</span></td><td><code>ratectl.MaxKbps</code>, <code>defaults</code> LAN ceiling</td></tr>
-				<tr><td>LAN, discovery hint</td><td>Host found by LAN discovery</td><td class="num">150<span class="u">Mbps</span></td><td><code>discovery.LANMaxBitrateKbps</code>: the most spike 3 sustained on wired LAN</td></tr>
+				<tr><td>LAN</td><td>Loopback, private, or link-local address</td><td class="num">300<span class="u">Mbps</span></td><td><code>ratectl.MaxKbps</code>, <code>defaults</code> LAN ceiling</td></tr>
+				<tr><td>LAN, discovery hint</td><td>Host found by LAN discovery</td><td class="num">150<span class="u">Mbps</span></td><td><code>discovery.LANMaxBitrateKbps</code>: highest rate sustained on wired LAN in spike 3</td></tr>
 				<tr><td>Tailscale direct</td><td><code>100.64.0.0/10</code> or <code>fd7a:115c:a1e0::/48</code></td><td class="num">100<span class="u">Mbps</span></td><td><code>tailscale.DirectMaxBitrateKbps</code></td></tr>
 				<tr><td>Tailscale relay (DERP)</td><td>Tailscale reports a relayed path</td><td class="num">20<span class="u">Mbps</span></td><td><code>tailscale.RelayMaxBitrateKbps</code>, <code>defaults</code> WAN rate</td></tr>
 			</tbody>
 		</table>
 	</Table>
 	<Callout kind="caveat">
-		The repo does not trace which of the two LAN ceilings binds in a live session. <code>ratectl</code>
-		also has an 8 Mbps relay cap, but no code path classifies a link as a relay, so it is never used:
-		the relay figure in effect is 20 Mbps. Host and client both default to a 100 Mbps maximum
-		(<code>maxBitrateKbps</code>).
+		Live sessions have not yet been audited to confirm which of the two LAN ceilings binds first.{' '}
+		<code>ratectl</code> also defines an 8 Mbps relay cap, but no code path classifies a link as
+		relayed, leaving 20 Mbps as the active relay limit. Both host and client default to a 100 Mbps
+		maximum (<code>maxBitrateKbps</code>).
 	</Callout>
 	<p>
-		On the LAN, video goes out in one burst per frame; there is no video pacer on that path. On Windows,
-		timestamps and pacing use <code>QueryPerformanceCounter</code>, because Go's monotonic clock advances
-		in about 0.5 ms steps on the test host.
+		On a LAN, video packets go out in a single burst per frame without pacing. On Windows, timestamps
+		and pacing use <code>QueryPerformanceCounter</code> because Go's standard monotonic clock advances
+		in roughly 0.5 ms increments on the test host.
 	</p>
 
 	<h2 id="audio">Audio</h2>
@@ -202,31 +204,31 @@ const kinds = [
 
 	<h2 id="input">Input and gamepad</h2>
 	<ul>
-		<li>Input rides the media plane as <code>KindInput</code>. The host drops duplicate sequence numbers; for 2 s after a frame loss, the client resends the previous event.</li>
-		<li>Windows hosts inject keys by US-layout scan code (the physical key position), not virtual-key code, with <code>SendInput</code>. macOS hosts post CGEvents.</li>
-		<li>Gamepads become virtual pads through ViGEmBus on Windows; rumble returns as <code>KindRumble</code>.</li>
-		<li><code>planck-host -no-input</code> ignores keyboard, mouse and gamepad from clients.</li>
+		<li>Input rides the media plane as <code>KindInput</code>. The host drops duplicate sequence numbers; for 2 s after any frame loss, the client redundantly resends the previous input event.</li>
+		<li>Windows hosts inject keys by US-layout scan code (physical key position) rather than virtual-key code via <code>SendInput</code>. macOS hosts post CGEvents.</li>
+		<li>Gamepads appear as virtual controllers via ViGEmBus on Windows, with rumble sent back as <code>KindRumble</code>.</li>
+		<li><code>planck-host -no-input</code> ignores keyboard, mouse, and gamepad input from clients.</li>
 	</ul>
 
 	<h2 id="clipboard">Clipboard</h2>
 	<p>
-		The clipboard syncs <code>both</code> ways by default; <code>host-to-client</code>,
-		<code>client-to-host</code> and <code>off</code> are the other settings. Windows carries
-		<code>CF_UNICODETEXT</code>, PNG and <code>CF_DIB</code>; macOS carries plain text, PNG and TIFF. Items
-		go over a one-way QUIC stream on the control connection, not the media plane, so a large image never
-		holds up video or input.
+		Clipboard sync defaults to <code>both</code> directions, with <code>host-to-client</code>,{' '}
+		<code>client-to-host</code>, and <code>off</code> also supported. Windows transfers{' '}
+		<code>CF_UNICODETEXT</code>, PNG, and <code>CF_DIB</code>; macOS transfers plain text, PNG, and
+		TIFF. Clipboard payloads travel on a one-way QUIC stream on the control connection rather than the
+		media plane, so large images never block video or input.
 	</p>
 
 	<h2 id="tailscale">Tailscale LocalAPI</h2>
 	<p>
-		Planck talks to the local Tailscale daemon through its LocalAPI rather than embedding a tailnet node.
-		LocalAPI is for discovery, identity and path metadata only; control and media go over the tailnet as
-		ordinary QUIC and UDP.
+		Planck talks to the local Tailscale daemon via its LocalAPI instead of embedding its own tailnet
+		node. LocalAPI handles discovery, identity, and path metadata only; control and media travel over
+		the tailnet as regular QUIC and UDP traffic.
 	</p>
 	<ul>
-		<li><strong>Discovery:</strong> clients probe tailnet addresses as well as the LAN.</li>
-		<li><strong>Identity:</strong> WhoIs reports whether a peer belongs to the host's own Tailscale user, which lets it pair with no PIN.</li>
-		<li><strong>Path:</strong> the path info reports direct or relayed, the MTU, and a recommended bitrate of 100 Mbps direct or 20 Mbps relayed.</li>
-		<li><strong>Sizing:</strong> Tailscale's tunnel MTU is 1280 bytes, which is why the default datagram is 1152. Over a tailnet each media packet costs 60 bytes more on the wire than over the LAN.</li>
+		<li><strong>Discovery:</strong> clients probe tailnet peer addresses alongside LAN discovery.</li>
+		<li><strong>Identity:</strong> WhoIs checks whether a peer belongs to the host's own Tailscale user, enabling PIN-free pairing.</li>
+		<li><strong>Path:</strong> path inspection reports direct versus relayed routing, MTU, and a recommended bitrate ceiling of 100 Mbps direct or 20 Mbps relayed.</li>
+		<li><strong>Sizing:</strong> Tailscale's 1280-byte tunnel MTU sets Planck's 1152-byte default datagram size. Over a tailnet, each media packet adds 60 bytes of wire overhead compared to a LAN.</li>
 	</ul>
 </Docs>

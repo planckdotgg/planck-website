@@ -9,7 +9,7 @@ const platforms = [
 		id: 'macos',
 		name: 'macOS',
 		needs: 'macOS 14 or later',
-		about: 'Signed and notarized. Open the disk image and drag Planck to Applications.',
+		about: 'Signed and notarized Developer ID build. Open the DMG and drag Planck to Applications.',
 		files: [
 			{ href: get('platform=macos&arch=arm64'), label: 'Apple silicon', file: 'macos-arm64.dmg' },
 			{ href: get('platform=macos&arch=amd64'), label: 'Intel', file: 'macos-amd64.dmg' },
@@ -20,7 +20,7 @@ const platforms = [
 		name: 'Windows',
 		needs: 'Windows 10 (2004) or 11, x64',
 		about:
-			'Not code-signed yet, so SmartScreen asks before the first run. Installs for your user, with no administrator rights.',
+			'Builds are not code-signed yet, so Windows SmartScreen will prompt on first launch. Installs per-user without administrator rights.',
 		files: [
 			{
 				href: get('platform=windows&format=installer'),
@@ -33,9 +33,9 @@ const platforms = [
 	{
 		id: 'linux',
 		name: 'Linux',
-		needs: 'Beta. X11 or Wayland',
+		needs: 'Beta (X11 or Wayland)',
 		about:
-			'Tested in CI and not yet on real hardware, so expect rough edges and tell us what you find.',
+			'Verified in CI but not yet tested on bare-metal hardware. Expect rough edges and open an issue if something breaks.',
 		files: [
 			{ href: get('platform=linux&arch=amd64'), label: 'x86_64', file: 'linux-x86_64.tar.gz' },
 			{ href: get('platform=linux&arch=arm64'), label: 'aarch64', file: 'linux-aarch64.tar.gz' },
@@ -44,30 +44,33 @@ const platforms = [
 ];
 const steps = [
 	{
-		title: 'Install it on both machines',
-		text: 'The one with the GPU is the host. The one in front of you is the client. The download is the same.',
+		title: 'Install on both machines',
+		text: 'Use the same download on both computers. The machine with the GPU acts as the host, and the screen in front of you connects as the client.',
 	},
-	{ title: 'Turn on Hosting', text: 'On the host, use the switch at the bottom of the rail.' },
 	{
-		title: 'Pick the host and connect',
-		text: 'It is in the list on the client. The first time, type its six-digit PIN.',
+		title: 'Enable Hosting',
+		text: 'On the host machine, flip the Hosting switch at the bottom of the left sidebar.',
+	},
+	{
+		title: 'Select the host and connect',
+		text: "Your host shows up in the client's list automatically. Enter its six-digit PIN the first time you connect.",
 	},
 ];
 ---
 
 <Base
 	title="Download · Planck"
-	description="Download Planck for macOS, Windows or Linux (beta). One app is both host and client. Free, open source, no account."
+	description="Download Planck for macOS, Windows, or Linux (beta). One installer includes both the desktop client and host, free and open source."
 	active="download"
 	og="download.png"
-	ogAlt="Planck download card: Download Planck. macOS, Windows and a Linux beta, no account."
+	ogAlt="Planck download card: Download Planck for macOS, Windows, and Linux beta."
 >
 	<section class="page-head" aria-labelledby="page-title">
 		<h1 id="page-title" class="display t-1">Download Planck</h1>
 		<div class="page-head__row">
 			<p class="lead">
-				One app is both ends: it streams from this machine and to it. Version {VERSION}, free, with no
-				account.
+				A single download works as both client and host. Version {VERSION} is free, open source, and
+				requires no account.
 			</p>
 			<p class="row extras">
 				<a class="link" href={`${RELEASES}/latest`}>Release notes</a>
@@ -114,7 +117,7 @@ const steps = [
 	</script>
 
 	<section class="section" aria-labelledby="start-title">
-		<h2 id="start-title" class="display t-2">Streaming in three steps</h2>
+		<h2 id="start-title" class="display t-2">Get started in three steps</h2>
 		<ol class="steps section__body">
 			{
 				steps.map((s, i) => (
@@ -129,44 +132,44 @@ const steps = [
 			}
 		</ol>
 		<p class="note section__foot">
-			A Mac that hosts asks for Screen Recording and Accessibility.{' '}
-			<a class="link" href={`${TROUBLESHOOTING}#macos-permissions`}>Why, and where to find them</a>
+			macOS hosts require Screen Recording and Accessibility permissions.{' '}
+			<a class="link" href={`${TROUBLESHOOTING}#macos-permissions`}>Permission setup</a>
 		</p>
 	</section>
 
 	<section class="section tone-bone" aria-labelledby="next-title">
 		<div class="section__head">
-			<h2 id="next-title" class="display t-2">For Windows, in the next release</h2>
+			<h2 id="next-title" class="display t-2">Coming to Windows in the next release</h2>
 			<p class="lead">
-				These are finished in the source and not in {VERSION}. Until then, the installer above sets
-				Planck up for one user.
+				These installer updates are merged on main, not yet packaged in v{VERSION}. Until the next
+				release ships, the Windows installer above installs per-user only.
 			</p>
 		</div>
 		<dl class="facts section__body">
 			<div>
-				<dt>Host service</dt>
+				<dt>Windows host service</dt>
 				<dd>
-					Starts with Windows, before anyone signs in, so you can answer UAC prompts and use
-					elevated apps from the other end.
+					Starts automatically before sign-in, letting you answer UAC prompts and interact with
+					elevated applications remotely.
 				</dd>
 			</div>
 			<div>
 				<dt>All-users installer</dt>
-				<dd>The .exe installs for everyone by default and still offers a setup for you alone.</dd>
+				<dd>Installs system-wide by default in the .exe setup, while keeping a per-user option available.</dd>
 			</div>
 			<div>
-				<dt>MSI</dt>
-				<dd>For managed machines, with a quiet install and the service as an optional feature.</dd>
+				<dt>MSI package</dt>
+				<dd>Built for managed machines with silent unattended installs and the host service as an optional feature.</dd>
 			</div>
 		</dl>
 	</section>
 
 	<section class="section" aria-labelledby="build-title">
 		<div class="section__head">
-			<h2 id="build-title" class="display t-2">Or build it yourself</h2>
+			<h2 id="build-title" class="display t-2">Or build from source</h2>
 			<p class="lead">
-				You need Go 1.27 or later and nothing else. No C compiler, no Rust.{' '}
-				<a class="link" href={`${DOCS}#build-from-source`}>Build notes</a>
+				Only Go 1.27 or later is required, with CGO_ENABLED=0 and no C or Rust toolchain.{' '}
+				<a class="link" href={`${DOCS}#build-from-source`}>Build instructions</a>
 			</p>
 		</div>
 		<div class="section__body"><BuildTerminal /></div>

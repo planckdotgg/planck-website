@@ -16,8 +16,8 @@ describe('delay demo', () => {
 	test('the slider has a stop on the measured figure', () => {
 		expect(sliderMs(12)).toBe(12.4);
 		expect(sliderMs(13)).toBe(13);
-		expect(describeDelay(12.4)).toBe('Planck, measured');
-		expect(describeDelay(0)).toBe('The same frame on both');
+		expect(describeDelay(12.4)).toBe('Measured on Planck');
+		expect(describeDelay(0)).toBe('Same frame on both');
 		expect(describeDelay(17)).toBe('1 frame behind at 60 fps');
 		expect(describeDelay(100)).toBe('6 frames behind at 60 fps');
 	});

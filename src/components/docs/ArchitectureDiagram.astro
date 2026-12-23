@@ -214,10 +214,10 @@ const label =
 		</svg>
 	</div>
 	<figcaption>
-		Every stage is pure Go, built with <code>CGO_ENABLED=0</code>. Windows COM, DXGI and Media Foundation
-		go through <code>syscall</code> vtables; ScreenCaptureKit, VideoToolbox and CoreGraphics go through
-		<code>purego</code>. Surfaces stay GPU-resident from capture to encode and from decode to present:
-		nothing crosses the CPU.
+		Every stage runs in pure Go compiled with <code>CGO_ENABLED=0</code>. Windows COM, DXGI, and Media
+		Foundation use <code>syscall</code> vtables; macOS ScreenCaptureKit, VideoToolbox, and CoreGraphics
+		use <code>purego</code>. Frames stay in GPU memory from capture to encode and from decode to
+		present without CPU readbacks.
 	</figcaption>
 	<p class="chart__method">
 		<b>Packages</b> <code>pkg/capture/dxgi</code>, <code>pkg/capture/sck</code>,
@@ -229,7 +229,7 @@ const label =
 		(Opus), <code>ebitengine/oto</code> (playback), <code>ebitengine/purego</code>, vendored
 		<code>egoist/mygo</code> · <b>Linux</b> beta: X11 and Wayland capture, NVENC and VA-API encode, CI-tested only ·
 		<b>Not shipped</b> multi-GPU offload (D3D11 cross-adapter shared handles fail with
-		<code>E_INVALIDARG</code>; staging costs 2–15 ms per frame) · <b>H.264 encodes on NVENC but has no
-		decoder on either platform</b> · <b>Commit</b> <code>v0.1.0</code> (<code>8a3c732</code>).
+		<code>E_INVALIDARG</code>; staging adds 2 to 15 ms per frame) · <b>H.264 encodes on NVENC but has no
+		client decoder yet</b> · <b>Commit</b> <code>v0.1.0</code> (<code>8a3c732</code>).
 	</p>
 </figure>

@@ -94,8 +94,9 @@ const label =
 		</svg>
 	</div>
 	<figcaption>
-		NVENC runs 1.41 ms p50 only when the GPU is boosted. Paced submission leaves the RTX 4080 in P8, where
-		the same encode runs 2.95 ms at p50 and 70.6 ms at p99, which is why Planck sets an NVIDIA power profile.
+		NVENC hits 1.41 ms p50 only when the GPU boosts. Paced submission leaves the RTX 4080 in its idle
+		P8 state, pushing encode latency to 2.95 ms p50 and 70.6 ms p99, which is why Planck configures an
+		NVIDIA power profile.
 	</figcaption>
 	<p class="chart__method">
 		<b>Rig</b> bigboi: i9-13900K, RTX 4080 (no display, PCIe x4), RX 6700 XT (driving the only monitor,
@@ -103,7 +104,7 @@ const label =
 		submit as fast as frames finish (GPU boosts), <i>paced</i> = submit at frame rate (GPU stays in P8) ·
 		<b>Driver</b> NVIDIA 616.92 / NVENC API 13.1, AMF 1.4.37 · <b>Source</b>
 		<code>docs/spikes/phase0-spike2.md</code> lines 71–89, 163–169, 184–194 · <b>Commit</b>
-		<code>v0.1.0</code> (<code>8a3c732</code>). Intel oneVPL encode latency is <b>not measured anywhere in
-		the repo</b>; the UHD 770 row is intentionally empty.
+		<code>v0.1.0</code> (<code>8a3c732</code>). Intel oneVPL encode latency has <b>not been benchmarked yet</b>;
+		the UHD 770 row is left empty intentionally.
 	</p>
 </figure>

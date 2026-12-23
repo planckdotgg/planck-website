@@ -8,13 +8,14 @@ import { RELEASES } from '../../lib/site';
 
 const contents = DOC_PAGES.filter((p) => p.slug !== 'index');
 const rowDesc: Record<string, string> = {
-	architecture: 'The five stages from capture to glass, per OS, and what each package does.',
-	protocol: 'QUIC control, sealed UDP media, the 36-byte video header, FEC and rate control.',
-	benchmarks:
-		'PC frame to Mac screen, then encoder, slice, pipeline and transport latency, with the rig behind every number.',
-	configuration: 'host.json, client.json, both binaries’ flags, hotkeys and the codec matrix.',
-	privacy: 'The four telemetry signals, every field they carry, and how to turn them off.',
-	troubleshooting: 'Firewalls, reserved ports, macOS permissions, GPU topology and power.',
+	architecture: 'Five GPU-resident pipeline stages per OS, dependencies, and package layout.',
+	protocol: 'QUIC control, AES-128-GCM UDP media, the 36-byte video header, FEC, and rate control.',
+	benchmarks: 'PC-to-Mac screen latency plus encoder, slice, pipeline, and transport measurements.',
+	configuration:
+		'host.json, client.json, CLI flags for both binaries, hotkeys, and the codec matrix.',
+	privacy: 'All four telemetry events, every payload field, and how to turn them off.',
+	troubleshooting:
+		'Firewalls, reserved ports, macOS permissions, GPU topology, and power settings.',
 };
 
 const build = `CGO_ENABLED=0 go build ./cmd/planck-client ./cmd/planck-host
@@ -41,10 +42,10 @@ CGO_ENABLED=0 go test ./cmd/... ./internal/... ./pkg/...`;
 
 	<h2 id="install">Install</h2>
 	<p>
-		One download runs both. <code>planck-client</code> is the desktop app and hosts from its
-		<strong>Hosting</strong> switch; every package also holds <code>planck-host</code> for headless and
-		background use. Every file is on the <a href={RELEASES}>GitHub Releases</a> page, next to
-		<code>SHA256SUMS.txt</code>.
+		A single download handles both roles. <code>planck-client</code> is the desktop app and can also
+		host streams via its <strong>Hosting</strong> switch; every release also includes{' '}
+		<code>planck-host</code> for headless and background use. All release artifacts live on{' '}
+		<a href={RELEASES}>GitHub Releases</a> alongside <code>SHA256SUMS.txt</code>.
 	</p>
 	<Table label="Release files by platform">
 		<table>
@@ -73,83 +74,87 @@ CGO_ENABLED=0 go test ./cmd/... ./internal/... ./pkg/...`;
 
 	<h3 id="install-macos">macOS</h3>
 	<p>
-		Open the DMG and drag <code>Planck.app</code> to Applications. The app bundle holds both binaries in
-		<code>Planck.app/Contents/MacOS/</code>. The macOS download is a signed and notarized Developer ID
-		DMG. A Mac that hosts needs Screen Recording and Accessibility permission; see
+		Open the DMG and drag <code>Planck.app</code> into Applications. Both binaries are bundled inside{' '}
+		<code>Planck.app/Contents/MacOS/</code>. macOS downloads are signed and notarized with a Developer
+		ID certificate. Hosting from a Mac requires Screen Recording and Accessibility permissions; see{' '}
 		<a href="/docs/troubleshooting#macos-permissions">macOS permissions</a>.
 	</p>
 
 	<h3 id="install-windows">Windows</h3>
 	<p>
-		The installer is per-user and needs no administrator rights. It installs
-		<code>planck-client.exe</code> and <code>planck-host.exe</code> to
-		<code>%LOCALAPPDATA%\Programs\Planck</code> and installs no drivers. The portable ZIP holds the same
-		app folder without the installer. Uninstalling keeps settings, paired devices and keys in
-		<code>%APPDATA%\planck</code>, so a reinstall keeps its pairings.
+		The Windows installer runs per-user without administrator rights, installs{' '}
+		<code>planck-client.exe</code> and <code>planck-host.exe</code> into{' '}
+		<code>%LOCALAPPDATA%\Programs\Planck</code>, and does not install kernel drivers. The portable ZIP
+		contains the same files without an installer. Uninstalling preserves settings, paired devices, and
+		keys in <code>%APPDATA%\planck</code> so reinstalls keep existing pairings.
 	</p>
 	<Callout kind="caveat">
-		Windows builds are unsigned for now, so SmartScreen will prompt before the first run.
+		Windows builds are not code-signed yet, so SmartScreen will prompt on first launch.
 	</Callout>
 
 	<h3 id="install-linux">Linux</h3>
 	<p>
-		New in 0.2.0, and a beta: tested in CI, not yet on bare metal, so hardware reports are welcome. The
-		tarball holds <code>bin/planck-client</code>, <code>bin/planck-host</code>, a <code>.desktop</code> entry
-		with icons, <code>planck-host.service</code> and <code>install.sh</code>. Capture is X11 (MIT-SHM) or Wayland
-		(ScreenCast, PipeWire); encode is HEVC on NVENC or VA-API.
+		Added as a beta in v0.2.0. Linux builds are verified in CI but have not yet been tested on
+		bare-metal hardware, so reports from real machines are welcome. The tarball includes{' '}
+		<code>bin/planck-client</code>, <code>bin/planck-host</code>, a <code>.desktop</code> entry with
+		icons, <code>planck-host.service</code>, and <code>install.sh</code>. Capture uses X11 (MIT-SHM)
+		or Wayland (ScreenCast and PipeWire); encoding uses HEVC on NVENC or VA-API.
 	</p>
 
 	<h2 id="build-from-source">Build from source</h2>
 	<p>
-		Planck needs only the Go toolchain (<code>go 1.27.4</code>): no C compiler, no Rust, no Swift or
-		Objective-C shim. Every build runs with <code>CGO_ENABLED=0</code>.
+		Building Planck requires only the Go toolchain (<code>go 1.27.4</code>) with{' '}
+		<code>CGO_ENABLED=0</code>: no C compiler, no Rust toolchain, and no Swift or Objective-C shim.
 	</p>
-	<CodeBlock code={build} lang="sh" caption="build, vet and test" what="build from source commands" />
+	<CodeBlock code={build} lang="sh" caption="build, vet, and test" what="build from source commands" />
 	<p>
-		Check a build with <code>planck-client -version</code> or <code>planck-host -version</code>. The
-		spike programs (<code>cmd/spike-*</code>, <code>cmd/planck-spike2</code>) and developer tools
-		(<code>cmd/planck-trace</code>, <code>cmd/planck-vdd</code>) are never part of a release.
+		Verify a build with <code>planck-client -version</code> or <code>planck-host -version</code>.
+		Internal spike binaries (<code>cmd/spike-*</code>, <code>cmd/planck-spike2</code>) and developer
+		utilities (<code>cmd/planck-trace</code>, <code>cmd/planck-vdd</code>) are not included in releases.
 	</p>
 
 	<h2 id="pairing">Pair a device</h2>
 	<p>
-		A client must pair with a host once. The host decides in this order, and stops at the first match:
+		A client pairs with a host once. When a client connects, the host evaluates authorization in this
+		order and stops at the first match:
 	</p>
 	<ol>
-		<li>The client's certificate fingerprint is already paired.</li>
-		<li>The client proves the host's current 6-digit PIN. The host stores the fingerprint and, unless a fixed PIN is set, picks a new PIN.</li>
-		<li>Both devices belong to the same Tailscale user (checked with Tailscale's WhoIs), and the client is not on a LAN address while <code>requirePINForLAN</code> is on.</li>
-		<li>Otherwise the host answers that the device is not paired and asks for the PIN.</li>
+		<li>The client's certificate fingerprint is already pinned in <code>paired-clients.json</code>.</li>
+		<li>The client proves the host's current 6-digit PIN. The host stores the fingerprint and rotates the PIN unless a fixed PIN is configured.</li>
+		<li>Both devices belong to the same Tailscale user (verified via Tailscale WhoIs), and the client is not connecting over a LAN address while <code>requirePINForLAN</code> is enabled.</li>
+		<li>Otherwise, the host rejects the session as unpaired and prompts for a PIN.</li>
 	</ol>
 
 	<h3 id="pairing-lan">On the LAN</h3>
 	<p>
-		Hosts answer discovery probes and broadcast beacons on UDP <code>41000</code>, so clients on the same
-		network list them without typing an address. <code>requirePINForLAN</code> is on by default: a LAN
-		client always pairs with the PIN, even when both devices share a Tailscale user.
+		Hosts respond to discovery probes and broadcast beacons on UDP <code>41000</code>, allowing clients
+		on the same subnet to discover them automatically. <code>requirePINForLAN</code> is enabled by
+		default, so LAN clients always pair with a PIN even when both machines share a Tailscale user.
 	</p>
 
 	<h3 id="pairing-tailscale">Over Tailscale</h3>
 	<p>
-		Clients also probe tailnet addresses. Two devices of one Tailscale user pair with no PIN
-		(<code>allowTailscaleSameUser</code>, on by default). Across a router where beacons do not reach,
-		pass the host's address with <code>-discovery-addrs ip:port</code> or connect to it directly.
+		Clients also probe tailnet addresses automatically. Devices belonging to the same Tailscale user
+		pair without a PIN when <code>allowTailscaleSameUser</code> is enabled (the default). Across
+		routed networks where broadcast beacons do not traverse, pass the host address with{' '}
+		<code>-discovery-addrs ip:port</code> or connect directly.
 	</p>
 	<Callout kind="note">
-		The PIN proof is an HMAC keyed by the 6-digit PIN and bound to the TLS session. There is no PAKE,
-		so someone who records a full pairing exchange could test PINs offline. Pair on a network you trust.
+		The PIN proof is an HMAC keyed by the 6-digit PIN and bound to the TLS session. Because pairing
+		does not use PAKE, anyone who captures a full pairing exchange can brute-force the 6-digit PIN
+		offline. Pair only on networks you trust.
 	</Callout>
 
 	<h2 id="quick-start">Quick start</h2>
 	<ol>
-		<li>Install Planck on the machine you stream from (the host) and the one you play on (the client).</li>
-		<li>On the host, turn on <strong>Hosting</strong> in the app, or run <code>planck-host</code>. The command-line host prints its <code>pairing PIN</code>.</li>
-		<li>On the client, open Planck. Hosts on your LAN and tailnet appear in the list.</li>
-		<li>Pick the host and enter its PIN the first time. Same-user Tailscale devices skip this step.</li>
-		<li>In the stream, <span class="kbd">Ctrl+Alt+H</span> cycles the HUD and <span class="kbd">Ctrl+Alt+Shift+D</span> disconnects. All hotkeys are in <a href="/docs/configuration#hotkeys">Configuration</a>.</li>
+		<li>Install Planck on both the machine streaming video (the host) and the machine displaying it (the client).</li>
+		<li>On the host, turn on <strong>Hosting</strong> in the desktop app or run <code>planck-host</code> (which prints its <code>pairing PIN</code> to stdout).</li>
+		<li>Open Planck on the client. Discovered LAN and Tailscale hosts appear in the host list.</li>
+		<li>Select your host and enter its PIN on the first connection. Same-user Tailscale devices connect automatically without a PIN.</li>
+		<li>During a stream, press <span class="kbd">Ctrl+Alt+H</span> to cycle the HUD or <span class="kbd">Ctrl+Alt+Shift+D</span> to disconnect. See <a href="/docs/configuration#hotkeys">Configuration</a> for all hotkeys.</li>
 	</ol>
 	<p>
-		To measure a link without a window, use the headless client:
+		To benchmark a link without opening a window, run the headless client:
 	</p>
 	<CodeBlock
 		code="planck-client -headless -connect host:41001 -pin 123456 -duration 10s -json"

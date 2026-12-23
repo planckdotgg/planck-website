@@ -14,20 +14,20 @@ const routes = [
 
 <Base
 	title="Work · Planck"
-	description="Your workstation on the screen you have with you: 4:4:4 color on the LAN, every monitor, a shared clipboard, and Tailscale when you are away. Free."
+	description="Stream your workstation to any screen with 4:4:4 chroma on LAN, multi-monitor switching, shared clipboard, and automatic Tailscale access."
 	active="work"
 	og="work.png"
-	ogAlt="Planck for work: Your desk, from any room. 4:4:4 color, every monitor, shared clipboard."
+	ogAlt="Planck for work: Your workstation, from any room. Enlarged comparison of 4:2:0 versus 4:4:4 chroma."
 >
 	<section class="page-head" aria-labelledby="page-title">
-		<h1 id="page-title" class="display t-1">Your desk,<br />from any room.</h1>
+		<h1 id="page-title" class="display t-1">Your workstation,<br />from any room.</h1>
 		<div class="page-head__row">
 			<p class="lead">
-				The compiler, the scene and the timeline stay on the big machine. You sit wherever you like,
-				with its monitors, its sound and one clipboard between the two.
+				Keep heavy builds, renders, and GPU workloads on your main machine while working from a
+				laptop anywhere in the house, with full access to its displays, audio, and clipboard.
 			</p>
 			<div class="actions">
-				<a class="btn btn--primary" href="/download">Download for free</a>
+				<a class="btn btn--primary" href="/download">Download Planck</a>
 			</div>
 		</div>
 	</section>
@@ -35,66 +35,67 @@ const routes = [
 	<section class="section tone-bone" aria-labelledby="chroma-title">
 		<div class="color">
 			<Chroma id="work-chroma">
-				The same 208×117 pixels, enlarged. Drag to compare. The 4:2:0 side is computed the way video
-				stores it: full brightness, one color for each 2×2 block.
+				Enlarged 208×117 pixel crop. Drag the divider to compare 4:2:0 subsampling (full luma, one
+				chroma sample per 2×2 pixel block) against full 4:4:4 color.
 			</Chroma>
 			<div class="color__copy">
-				<h2 id="chroma-title" class="display t-2">Every pixel keeps its own color.</h2>
+				<h2 id="chroma-title" class="display t-2">Every pixel keeps its own color</h2>
 				<p class="lead">
-					Most streaming throws away three quarters of the color. A game hides that. A diff, a
-					schematic or a spreadsheet does not.
+					Standard video streaming discards three quarters of the color resolution. Motion in games
+					masks the blur, but colored syntax highlighting, diffs, and thin UI lines bleed right away.
 				</p>
 				<dl class="facts">
 					<div>
 						<dt>4:4:4</dt>
-						<dd>On the LAN with the PyroWave codec. Use a wired link: 1080p at 120 fps took 470 Mbps in our test.</dd>
+						<dd>Available over wired LAN with the PyroWave codec. Plan for high bandwidth: 1080p at 120 fps used 470 Mbps in our testing.</dd>
 					</div>
 					<div>
 						<dt>4:2:0</dt>
-						<dd>With HEVC and AV1, on every route. No client decodes 4:4:4 in those codecs yet.</dd>
+						<dd>Used with HEVC and AV1 across all routes. Hardware 4:4:4 decode for HEVC and AV1 is not yet implemented on clients.</dd>
 					</div>
 				</dl>
-				<p class="note">Set both under Settings, Video & Display. No feature is behind a paywall.</p>
+				<p class="note">Switch between them in Settings under Video &amp; Display. Both modes are free in the open-source app.</p>
 			</div>
 		</div>
 	</section>
 
 	<section class="section" aria-labelledby="desk-title">
-		<h2 id="desk-title" class="display t-2">The rest of the desk comes along.</h2>
+		<h2 id="desk-title" class="display t-2">Built for remote desktop work</h2>
 		<dl class="facts section__body">
 			<div>
-				<dt>Monitors</dt>
-				<dd>Ctrl+Alt+] moves the stream to the host’s next display without reconnecting.</dd>
+				<dt>Multi-monitor</dt>
+				<dd>Cycle between host displays with Ctrl+Alt+] without dropping the session.</dd>
 			</div>
 			<div>
-				<dt>No monitor at all</dt>
+				<dt>Headless displays</dt>
 				<dd>
-					On a Windows host with the SudoVDA driver, Planck makes a virtual display that fits the
-					screen you are on.
+					On Windows hosts with the optional SudoVDA driver, Planck creates a virtual display sized
+					to match your client screen.
 				</dd>
 			</div>
 			<div>
-				<dt>Clipboard</dt>
+				<dt>Shared clipboard</dt>
 				<dd>
-					Text and images, both ways, or one way, or off. A large image travels beside the video and
-					never holds it up.
+					Sync text and images both ways, one way, or turn sync off. Transfers travel on a separate
+					QUIC stream so large images never stall video.
 				</dd>
 			</div>
 			<div>
-				<dt>Shortcuts</dt>
-				<dd>Immersive mode sends Cmd, Alt+Tab and the Windows key to the host. Ctrl+Alt+I toggles it.</dd>
+				<dt>System shortcuts</dt>
+				<dd>Toggle Immersive mode with Ctrl+Alt+I to send Cmd, Alt+Tab, and the Windows key straight to the host.</dd>
 			</div>
 			<div>
-				<dt>An empty office</dt>
+				<dt>Host privacy and power</dt>
 				<dd>
-					The host can stay awake, mute its speakers and lock when you disconnect. A Windows host with
-					SudoVDA can also turn its own displays off.
+					Keep the host awake during sessions, mute local speakers, and lock the screen when you
+					disconnect. With SudoVDA on Windows, you can also blank physical monitors.
 				</dd>
 			</div>
 			<div>
-				<dt>Headless machines</dt>
+				<dt>Headless CLI host</dt>
 				<dd>
-					<code class="mono">planck-host</code> runs without the app. <a class="link" href={`${CONFIGURATION}#host-flags`}>Its flags</a>
+					Run <code class="mono">planck-host</code> without the desktop UI on rack or closet servers.{' '}
+					<a class="link" href={`${CONFIGURATION}#host-flags`}>Host CLI flags</a>
 				</dd>
 			</div>
 		</dl>
@@ -102,10 +103,11 @@ const routes = [
 
 	<section class="section tone-well" aria-labelledby="route-title">
 		<div class="section__head">
-			<h2 id="route-title" class="display t-2">Away from home, over Tailscale.</h2>
+			<h2 id="route-title" class="display t-2">Work remotely over Tailscale</h2>
 			<p class="lead">
-				Planck asks Tailscale which machines are yours, lists them and connects without a PIN. No port
-				forwarding, and when both ends share a network it uses that instead.
+				Planck queries your local Tailscale daemon, lists your machines automatically, and
+				authenticates your own devices without a PIN or port forwarding. When both machines share a
+				local network, Planck takes the LAN route automatically.
 			</p>
 		</div>
 		<div class="section__body routes" role="region" aria-label="Routes compared" tabindex="0">
@@ -113,9 +115,9 @@ const routes = [
 				<thead>
 					<tr>
 						<th scope="col">Route</th>
-						<th scope="col">One way, median</th>
-						<th scope="col">Fastest round trip</th>
-						<th scope="col">Most Planck sends</th>
+						<th scope="col">One-way median</th>
+						<th scope="col">Min RTT</th>
+						<th scope="col">Bitrate ceiling</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -133,17 +135,17 @@ const routes = [
 			</table>
 		</div>
 		<p class="note section__foot">
-			Both routes measured between the same two machines on one wired network at 50 Mbps, so the
-			difference is what Tailscale itself costs. Distance adds its own.{' '}
-			<a class="link" href={`${BENCHMARKS}#transport`}>Transport results</a>
+			LAN and direct Tailscale numbers were measured between the same two machines on one wired
+			network at 50 Mbps to isolate Tailscale's own overhead. Real-world WAN distance adds to RTT.{' '}
+			<a class="link" href={`${BENCHMARKS}#transport`}>Transport benchmarks</a>
 		</p>
 	</section>
 
 	<section class="section" aria-labelledby="end-title">
-		<h2 id="end-title" class="display t-2">Two machines, one PIN, done.</h2>
+		<h2 id="end-title" class="display t-2">Connect your machines in a minute</h2>
 		<div class="actions end">
 			<a class="btn btn--primary" href="/download">Download Planck</a>
-			<a class="btn btn--quiet" href={`${DOCS}#pairing`}>How pairing works</a>
+			<a class="btn btn--quiet" href={`${DOCS}#pairing`}>Pairing guide</a>
 		</div>
 	</section>
 </Base>
@@ -221,13 +223,13 @@ const routes = [
 			color: var(--text-2);
 		}
 		td:nth-child(2)::before {
-			content: 'One way, median';
+			content: 'One-way median';
 		}
 		td:nth-child(3)::before {
-			content: 'Fastest round trip';
+			content: 'Min RTT';
 		}
 		td:nth-child(4)::before {
-			content: 'Most Planck sends';
+			content: 'Bitrate ceiling';
 		}
 	}
 </style>

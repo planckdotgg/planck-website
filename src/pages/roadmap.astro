@@ -7,61 +7,61 @@ const releases = [
 		version: '0.2.1',
 		date: '2026-11-28',
 		items: [
-			'Steadier mouse capture in games that keep re-centering the pointer',
-			'Mouse and pointer area that follow the streamed display’s real mode and size',
-			'Input trace mode for chasing pointer problems',
+			'More reliable relative mouse capture in games that continuously re-center the cursor',
+			"Pointer bounds that track the streamed display's active mode and dimensions",
+			'Input trace mode for diagnosing pointer and cursor issues',
 		],
 	},
 	{
 		version: '0.2.0',
 		date: '2026-11-27',
 		items: [
-			'Linux app and host, as a beta',
-			'Auto-tune, which tests codec, slices, VSync and bitrate for each host',
-			'Phase lock, which times frames to the screen’s refresh',
-			'Smoother high-bitrate bursts from Windows to macOS',
+			'Linux desktop app and headless host (beta)',
+			'Auto-tune benchmark that probes codec, slicing, VSync, and bitrate per host',
+			'Display phase lock to align frame delivery with client refresh cycles',
+			'Smoother high-bitrate bursts from Windows hosts to macOS clients',
 		],
 	},
 	{
 		version: '0.1.0',
 		date: '2026-11-26',
 		items: [
-			'Windows and macOS, as host and client',
-			'Hardware encoding on NVIDIA, AMD, Intel and Apple',
-			'HEVC and AV1 in 10-bit, HDR10 on a Mac, 4:4:4 on the LAN with PyroWave',
-			'LAN and Tailscale discovery, and pairing',
-			'Sound, microphone, controllers and clipboard',
+			'Windows and macOS host and client apps',
+			'Hardware encoding on NVIDIA NVENC, AMD AMF, Intel oneVPL, and Apple VideoToolbox',
+			'10-bit HEVC and AV1, HDR10 on macOS, and 4:4:4 LAN streaming with PyroWave',
+			'Automatic LAN and Tailscale discovery with PIN and tailnet identity pairing',
+			'Opus audio, microphone pass-through, gamepads with rumble, and clipboard sync',
 		],
 	},
 ];
 const next = [
-	'Windows host service that starts before sign-in and shows UAC prompts',
-	'Installer for all users, and an MSI for managed machines',
-	'Files dropped on the stream land in the host’s Downloads',
-	'Held keys that repeat on Windows and macOS hosts',
-	'A clipboard that recovers when another app holds it',
+	'Windows host service that starts before sign-in and supports UAC prompts',
+	'System-wide Windows installer and MSI package for managed machines',
+	"Drag-and-drop file transfer straight into the host's Downloads folder",
+	'Key repeat when holding keys down on Windows and macOS hosts',
+	'Clipboard sync recovery when another application holds a lock on the clipboard',
 ];
 const planned = [
 	{
 		title: 'Studio and LAN',
 		items: [
 			'Code-signed Windows installers',
-			'Linux checked on real hardware',
-			'Leaving a voice chat app’s sound out of the stream on Windows',
-			'A feed for OBS, Spout and Syphon that stays on the GPU',
+			'Bare-metal hardware testing and fixes on Linux',
+			'Per-app audio exclusion on Windows (for example, keeping voice chat out of the stream)',
+			'Zero-copy GPU texture sink for OBS, Spout, and Syphon',
 		],
 	},
 	{
-		title: 'Links and more screens',
+		title: 'Remote access and more screens',
 		items: [
-			'planck.gg links to share a session',
-			'Relays for when two machines cannot reach each other',
-			'iOS, Apple TV and Android TV apps',
+			'Shareable planck.gg session links',
+			'Low-latency edge relays when peer-to-peer connections cannot punch through',
+			'Native clients for iOS, Apple TV, and Android TV',
 		],
 	},
 	{
 		title: 'Broadcast',
-		items: ['A compositor on one PC', 'Several streams from one capture'],
+		items: ['Single-PC GPU compositor', 'Fan-out streaming to multiple clients from one capture'],
 	},
 ];
 const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
@@ -69,17 +69,17 @@ const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC
 
 <Base
 	title="Roadmap · Planck"
-	description="What Planck does today, what is finished for the next release, and what is planned after it. Planned work has no dates."
+	description="What ships in Planck today, what is already merged for the next release, and what is planned further out."
 	active="roadmap"
 	og="roadmap.png"
-	ogAlt="Planck roadmap: What works, and what is next."
+	ogAlt="Planck roadmap: What ships today, and what is next."
 >
 	<section class="page-head" aria-labelledby="page-title">
-		<h1 id="page-title" class="display t-1">What works,<br />and what is next.</h1>
+		<h1 id="page-title" class="display t-1">What ships today,<br />and what is next.</h1>
 		<div class="page-head__row">
 			<p class="lead">
-				Planck is built in the open. This page says what you can install today, what is waiting for
-				the next release, and what is still only a plan.
+				Planck is developed in the open under Apache-2.0. Stable builds ship from tagged releases,
+				while finished features merge to main ahead of the next release.
 			</p>
 			<div class="actions">
 				<a class="btn btn--quiet" href={REPO}>Follow on GitHub</a>
@@ -91,7 +91,7 @@ const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC
 		<div class="split">
 			<h2 id="next-title" class="display t-2">Next release</h2>
 			<div>
-				<p class="lead">Finished on the main branch. Build from source to have it now.</p>
+				<p class="lead">Merged on the main branch and ready to test if you build from source.</p>
 				<ul class="list">
 					{next.map((item) => <li>{item}</li>)}
 				</ul>
@@ -126,7 +126,7 @@ const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC
 		<div class="split">
 			<div>
 				<h2 id="planned-title" class="display t-2">Planned</h2>
-				<p class="lead planned__lead">None of this exists yet. The order can change, and there are no dates.</p>
+				<p class="lead planned__lead">Early design items with no target dates; priorities may shift based on feedback.</p>
 			</div>
 			<div class="planned">
 				{

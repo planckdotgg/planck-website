@@ -13,9 +13,9 @@ export const RING = Math.ceil((MAX_MS * CLIP_FPS) / 1000) + 1;
 export const sliderMs = (value: number) => (value === PLANCK_STOP ? PLANCK_MS : value);
 
 export function describeDelay(ms: number): string {
-	if (ms === PLANCK_MS) return 'Planck, measured';
+	if (ms === PLANCK_MS) return 'Measured on Planck';
 	const frames = Math.round((ms * CLIP_FPS) / 1000);
-	if (frames === 0) return 'The same frame on both';
+	if (frames === 0) return 'Same frame on both';
 	return frames === 1 ? '1 frame behind at 60 fps' : `${frames} frames behind at 60 fps`;
 }
 

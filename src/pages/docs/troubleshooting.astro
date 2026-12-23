@@ -10,47 +10,47 @@ const faq: (Faq & { id: string })[] = [
 	{
 		id: 'faq-admin',
 		q: 'Does Planck need administrator rights on Windows?',
-		a: 'No. The installer is per-user and installs no drivers, so it runs without administrator rights. Its first dialog can offer an install for all users instead.',
+		a: 'No. The v0.2.1 installer runs per-user and installs no kernel drivers, so it does not require administrator rights. A system-wide all-users installer and MSI are coming in the next release.',
 	},
 	{
 		id: 'faq-tailscale-pin',
 		q: 'Do I need a PIN between my own devices on Tailscale?',
-		a: 'No, when both devices belong to the same Tailscale user and the client connects over the tailnet. A client on a LAN address still pairs with the PIN while requirePINForLAN is on, which is the default.',
+		a: 'No, provided both devices belong to the same Tailscale user and the client connects over the tailnet. A client connecting over a LAN address still requires a PIN while requirePINForLAN is enabled (the default).',
 	},
 	{
 		id: 'faq-ports',
 		q: 'Which ports does Planck use?',
-		a: 'UDP 41000 for discovery, UDP 41001 for the QUIC control connection, and UDP 41002 for media, all on the host.',
+		a: 'UDP 41000 for LAN discovery, UDP 41001 for the QUIC control connection, and UDP 41002 for media, all on the host.',
 	},
 	{
 		id: 'faq-linux',
 		q: 'Can I host or stream on Linux?',
-		a: 'Yes, as a beta. The Linux desktop app and planck-host capture with X11 (MIT-SHM) or Wayland (ScreenCast and PipeWire) and encode HEVC on NVENC or VA-API. It is tested in CI but not yet on bare metal, so reports from real hardware are welcome.',
+		a: 'Yes, as a beta. The Linux desktop app and planck-host capture via X11 (MIT-SHM) or Wayland (ScreenCast and PipeWire) and encode HEVC on NVENC or VA-API. Builds are verified in CI but not yet tested on bare-metal hardware, so reports from real machines are welcome.',
 	},
 	{
 		id: 'faq-h264',
 		q: 'Can I stream H.264?',
-		a: 'No. NVENC can encode H.264, but neither client has an H.264 decoder. Use HEVC, the default, or AV1.',
+		a: 'No. NVENC can encode H.264, but neither client implements an H.264 decoder. Use HEVC (the default) or AV1 instead.',
 	},
 	{
 		id: 'faq-444',
 		q: 'Does Planck support 4:4:4 chroma?',
-		a: 'Yes, on encoders that report it: NVIDIA NVENC and Intel oneVPL. AMD AMF and Apple VideoToolbox encode 4:2:0 only.',
+		a: 'Yes, on encoders that report support (NVIDIA NVENC and Intel oneVPL), and over wired LAN via PyroWave. AMD AMF and Apple VideoToolbox encode 4:2:0 only.',
 	},
 	{
 		id: 'faq-hdr',
 		q: 'Does Planck support HDR10?',
-		a: 'On a macOS client, where both ends and the host desktop have HDR. The Windows client decodes 10-bit HEVC and AV1 but presents 8-bit.',
+		a: 'Yes, on macOS clients when both endpoints and the host desktop run in HDR. The Windows client decodes 10-bit HEVC and AV1 streams but presents them in 8-bit.',
 	},
 	{
 		id: 'faq-telemetry',
 		q: 'Is telemetry on by default?',
-		a: 'Yes. Planck sends four anonymous signals to TelemetryDeck. Turn them off in Settings › General › Anonymous usage telemetry, with "telemetryEnabled": false in client.json, or with planck-host -no-telemetry.',
+		a: 'Yes, in official release builds. Planck sends four anonymous events to TelemetryDeck. Disable it in Settings › General › Privacy › Anonymous usage telemetry, by setting "telemetryEnabled": false in client.json, or with planck-host -no-telemetry.',
 	},
 	{
 		id: 'faq-collect',
-		q: 'Does Planck collect my screen, audio or input?',
-		a: 'No. The telemetry payload has no field for screen content, audio, input, clipboard, names, addresses or PINs.',
+		q: 'Does Planck collect my screen, audio, or input?',
+		a: 'No. Telemetry payloads have no fields for screen content, audio, input, clipboard data, device names, addresses, or PINs.',
 	},
 ];
 
@@ -64,8 +64,8 @@ planck-client -headless -connect host:51001 -pin 123456`;
 <Docs slug="troubleshooting" faq={faq.map(({ q, a }) => ({ q, a }))}>
 	<h2 id="firewall">Firewall and ports</h2>
 	<p>
-		A host listens on three UDP ports. Allow all three through the host's firewall; QUIC runs over UDP,
-		so a TCP rule does not help.
+		A host listens on three UDP ports. Allow all three inbound through the host firewall; QUIC runs
+		over UDP, so TCP rules have no effect.
 	</p>
 	<Table label="Ports to allow on the host">
 		<table>
@@ -79,27 +79,28 @@ planck-client -headless -connect host:51001 -pin 123456`;
 	</Table>
 	<CodeBlock code={firewall} lang="powershell" caption="Windows, elevated PowerShell" what="Windows firewall rule" />
 	<p>
-		<code>-media-port 0</code> picks any free port, which a fixed firewall rule will not cover. Discovery
-		beacons stay on the local network: across a router, pass <code>-discovery-addrs ip:port</code> on the
-		client or connect to the host's address.
+		<code>-media-port 0</code> picks an ephemeral port, which a fixed firewall rule will not match.
+		Discovery beacons stay on the local subnet; across routed networks, pass{' '}
+		<code>-discovery-addrs ip:port</code> on the client or connect to the host directly.
 	</p>
 
 	<h3 id="reserved-ports">Windows reserved port ranges</h3>
 	<p>
-		Hyper-V, WSL and WinNAT can reserve blocks of UDP ports. Inside a reserved block, a bind fails with
-		<code>WSAEACCES</code> even though no program owns the port. List the reserved ranges:
+		Hyper-V, WSL, and WinNAT can reserve blocks of UDP ports. Binding inside a reserved range fails
+		with <code>WSAEACCES</code> even when no process is listening on that port. List excluded ranges:
 	</p>
 	<CodeBlock code={excluded} lang="powershell" caption="Windows" what="excluded port range command" />
 	<p>
-		If 41000 to 41002 fall inside a range, move all three of the host's ports out of it, and point the
-		client at the new control port. <code>-discovery-port 0</code> turns discovery off instead.
+		If UDP 41000-41002 overlaps a reserved range, move all three host ports outside it and point the
+		client at the new control port. Pass <code>-discovery-port 0</code> to disable discovery instead.
 	</p>
 	<CodeBlock code={moved} lang="sh" caption="ports outside the reserved block" what="moved port commands" />
 	<p>
-		The standalone <code>planck-host</code> ignores the ports in <code>host.json</code>: it uses 41001,
-		41002 and 41000 unless you pass the flags, so keep the flags in whatever starts it. Hosting from the
-		desktop app reads <code>controlPort</code>, <code>mediaPort</code> and <code>discoveryPort</code>
-		from <code>host.json</code>, so set them there to make the move permanent for the app.
+		The standalone <code>planck-host</code> CLI ignores port keys in <code>host.json</code> and uses
+		41001, 41002, and 41000 unless overridden via flags, so include the flags in whatever launches it.
+		Hosting from the desktop app reads <code>controlPort</code>, <code>mediaPort</code>, and{' '}
+		<code>discoveryPort</code> from <code>host.json</code>, so update them there for persistent app
+		settings.
 	</p>
 
 	<h2 id="macos-permissions">macOS permissions</h2>
@@ -120,16 +121,15 @@ planck-client -headless -connect host:51001 -pin 123456`;
 		</table>
 	</Table>
 	<p>
-		Planck's own wording for Screen Recording is that it "captures this Mac's screen only while it hosts a
-		stream for a device you paired." After changing a permission, quit and reopen Planck.
+		Planck's Screen Recording prompt explains that it "captures this Mac's screen only while it hosts a
+		stream for a device you paired." Quit and reopen Planck after changing permissions.
 	</p>
 
 	<h2 id="smartscreen">Windows SmartScreen</h2>
 	<p>
-		Windows builds are unsigned for now, so SmartScreen will prompt before the first run. Choose
-		<strong>More info</strong>, check that the file came from the planck.gg download or the GitHub
-		release, then <strong>Run anyway</strong>. Compare the file against <code>SHA256SUMS.txt</code> on
-		the release page if you want to be sure:
+		Windows builds are not code-signed yet, so SmartScreen prompts on first launch. Click{' '}
+		<strong>More info</strong>, verify the download came from planck.gg or GitHub Releases, then click{' '}
+		<strong>Run anyway</strong>. To verify the installer hash against <code>SHA256SUMS.txt</code>:
 	</p>
 	<CodeBlock
 		code="Get-FileHash .\planck-0.2.1-windows-x64-setup.exe -Algorithm SHA256"
@@ -140,51 +140,53 @@ planck-client -headless -connect host:51001 -pin 123456`;
 
 	<h2 id="tailscale">Tailscale: direct or relayed</h2>
 	<p>
-		Over Tailscale, a stream is only as good as the tailnet path. A direct WireGuard path costs about
-		0.15 ms of minimum RTT and 60 bytes per packet over the LAN, and Planck caps it at 100 Mbps. A
-		relayed (DERP) path is capped at 20 Mbps.
+		Tailscale stream quality depends on the underlying tailnet route. A direct WireGuard path adds
+		roughly 0.15 ms of minimum RTT and 60 bytes per packet over a LAN, and Planck caps it at 100 Mbps.
+		Relayed (DERP) paths are capped at 20 Mbps.
 	</p>
 	<CodeBlock code="tailscale ping <host>" lang="sh" caption="direct or via DERP" what="tailscale ping command" />
 	<ul>
-		<li>When both machines share a LAN, connect over the LAN: it is the fastest path, and Planck prefers it.</li>
-		<li>If the ping reports DERP, open UDP for Tailscale on both ends' routers or firewalls so it can find a direct path.</li>
+		<li>When both machines share a LAN, use the LAN route: it is faster, and Planck chooses it automatically.</li>
+		<li>If <code>tailscale ping</code> reports DERP, open UDP for Tailscale on your routers or firewalls so Tailscale can establish a direct connection.</li>
 	</ul>
 	<Callout kind="caveat">
-		Streaming over a DERP relay has never been measured in the repo. Expect it to be the slowest path.
+		Streaming over a DERP relay has not been benchmarked; expect higher latency and lower throughput
+		than a direct path.
 	</Callout>
 
 	<h2 id="gpu-topology">Multi-GPU and displays</h2>
 	<p>
-		DXGI Desktop Duplication can only capture on the GPU that drives the display. On a machine with two
-		GPUs, Planck captures and encodes on the one with the monitor, even when the other is faster.
+		DXGI Desktop Duplication can capture only on the GPU driving the active display. On a dual-GPU
+		machine, Planck captures and encodes on whichever GPU has the monitor attached, even if another
+		GPU is faster.
 	</p>
 	<ul>
-		<li>To encode on a GPU with no monitor, give it one: <code>-vdd on -vdd-gpu 4080</code> creates a SudoVDA virtual display on that GPU, at the client's size. SudoVDA is a separate driver.</li>
-		<li>Planck removes the virtual display when the session ends. After a hard kill, SudoVDA's watchdog removes it about 2.3 s later.</li>
-		<li>Encoding on a different GPU than the one that captured does not pay off: D3D11 cross-adapter sharing fails, and staging copies cost 2 to 15 ms per frame.</li>
-		<li>Capture above the display's refresh rate is not possible; a 60 Hz monitor caps real capture at 60 fps.</li>
+		<li>To encode on a headless GPU, attach a virtual display: <code>-vdd on -vdd-gpu 4080</code> creates a SudoVDA virtual monitor on that GPU matching the client's resolution. SudoVDA is an optional third-party driver.</li>
+		<li>Planck removes the virtual display when the session ends. After a hard kill, SudoVDA's watchdog cleans it up roughly 2.3 s later.</li>
+		<li>Cross-GPU offload (capturing on one GPU and encoding on another) is slower: D3D11 cross-adapter sharing fails, and PCIe staging copies add 2 to 15 ms per frame.</li>
+		<li>Real capture cannot exceed the monitor's refresh rate; a 60 Hz display caps live capture at 60 fps.</li>
 	</ul>
 
 	<h2 id="gpu-power">GPU power policy</h2>
 	<p>
-		Fed one frame at a time, an NVIDIA GPU can stay in its idle P8 state. On the test host that made NVENC
-		take 2.95 ms p50 and 70.6 ms p99 at 1080p120, against 1.41 ms p50 when boosted. Planck sets an NVIDIA
-		driver profile for <code>planck-host.exe</code> and <code>planck-client.exe</code> with power
-		management mode "Prefer maximum performance", through NVAPI.
+		When fed one paced frame at a time, an NVIDIA GPU can stay in its idle P8 power state. On our test
+		host, that pushed 1080p120 NVENC latency to 2.95 ms p50 and 70.6 ms p99, versus 1.41 ms p50 when
+		boosted. Planck configures an NVIDIA driver profile for <code>planck-host.exe</code> and{' '}
+		<code>planck-client.exe</code> via NVAPI with power management set to "Prefer maximum performance".
 	</p>
 	<ul>
-		<li>If encode latency is high on NVIDIA, check the NVIDIA Control Panel's program settings for those two executables.</li>
-		<li>AMD AMF on the RX 6700 XT showed encode p99 of 4.3 to 23.5 ms and spikes up to 219 ms, all inside the driver's output call. Raising GPU priority did not fix it.</li>
+		<li>If NVIDIA encode latency looks high, verify the program settings for both executables in the NVIDIA Control Panel.</li>
+		<li>AMD AMF on the RX 6700 XT showed 4.3 to 23.5 ms encode p99 and occasional spikes up to 219 ms inside the driver's output call; raising GPU thread priority did not resolve it.</li>
 	</ul>
 
-	<h2 id="known-issues">Known rough edges</h2>
+	<h2 id="known-issues">Known limitations</h2>
 	<ul>
-		<li>H.264 has no decoder on either client.</li>
-		<li>The Windows client presents 8-bit; HDR10 output is macOS only.</li>
-		<li>PIN pairing has no PAKE, so a recorded exchange could be brute-forced offline.</li>
-		<li>Direct-to-display presentation on macOS is not finished; windowed present adds 8 to 10 ms.</li>
-		<li>Virtual audio and virtual display drivers are experimental and not part of any release.</li>
-		<li>Linux is a beta: tested in CI, not yet verified on bare metal.</li>
+		<li>Neither client implements an H.264 decoder yet.</li>
+		<li>The Windows client outputs 8-bit; HDR10 presentation is currently macOS only.</li>
+		<li>PIN pairing does not use PAKE, so a recorded pairing exchange can be brute-forced offline.</li>
+		<li>Direct-to-display presentation on macOS is still in progress; windowed compositing adds 8 to 10 ms.</li>
+		<li>Virtual audio and virtual display drivers are optional third-party tools, not bundled with releases.</li>
+		<li>Linux support is in beta: verified in CI, not yet tested on bare-metal hardware.</li>
 	</ul>
 
 	<h2 id="faq">FAQ</h2>

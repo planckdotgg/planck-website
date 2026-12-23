@@ -70,7 +70,7 @@ const encoders: {
 const glass = [
 	{ run: 'Full screen', fps: 119, p50: '12.41', p99: '24.35' },
 	{
-		run: 'Full screen, another app’s window in front',
+		run: "Full screen, another app's window in front",
 		fps: 119,
 		p50: '12.76',
 		p99: '39.69',
@@ -216,11 +216,11 @@ PLANCK_TRACE_CLIENT=client.csv planck-client -headless -connect host:41001 -dura
 	/>
 	<h2 id="glass">PC frame to Mac screen</h2>
 	<p>
-		Destiny 2’s character screen on a 5120×1440 virtual display at 120 Hz, encoded with NVENC as 10-bit
-		HEVC on the RTX 4080, sent over wired LAN and shown on the M5 Pro’s 5120×1440 display at 120 Hz.
-		Measured on 2026-11-26 with display phase lock, which shipped in 0.2.0.
+		Measured on Destiny 2's character screen using a 5120×1440 virtual display at 120 Hz, encoded in
+		10-bit HEVC with NVENC on the RTX 4080, streamed over wired LAN, and displayed on the M5 Pro's
+		5120×1440 120 Hz screen. Recorded on 2026-11-26 with display phase lock (shipped in v0.2.0).
 	</p>
-	<Table label="Frame to screen latency, Destiny 2 at 5120×1440 and 120 Hz">
+	<Table label="Frame-to-screen latency, Destiny 2 at 5120×1440 and 120 Hz">
 		<table>
 			<thead>
 				<tr>
@@ -243,15 +243,15 @@ PLANCK_TRACE_CLIENT=client.csv planck-client -headless -connect host:41001 -dura
 		</table>
 	</Table>
 	<p>
-		A window costs about 3 ms, because macOS composites it before showing it. The times come from the
-		machines’ own clocks, not a camera pointed at the screen. Source:
+		Running in a window adds roughly 3 ms due to macOS desktop compositing. These timings are measured
+		using host and client system clocks rather than a high-speed camera pointed at the screen. Source:{' '}
 		<code>docs/perf/live-5k120-loss.md</code>.
 	</p>
 	<Callout kind="caveat">
-		The sections below are older and narrower. They were measured on the way to <code>v0.1.0</code>
-		(<code>8a3c732</code>) with a synthetic picture that compresses well (frames of 18 to 79 KB, 24 to
-		32 Mbps). Real capture was capped at 60 Hz by the host’s only display then, so every 120 and 240 fps
-		figure from here on is synthetic or GPU-resident.
+		The remaining sections come from earlier <code>v0.1.0</code> (<code>8a3c732</code>) runs using a
+		synthetic test pattern that compresses easily (18 to 79 KB per frame, 24 to 32 Mbps). Because the
+		host's only physical monitor was 60 Hz at the time, all 120 fps and 240 fps figures below are
+		synthetic or GPU-resident.
 	</Callout>
 
 	<h2 id="rig">Test rig</h2>
@@ -269,8 +269,8 @@ PLANCK_TRACE_CLIENT=client.csv planck-client -headless -connect host:41001 -dura
 		</table>
 	</Table>
 	<p>
-		The Mac was busy while it measured (load average 11 to 13 in Phase 1, 6 to 15 in Phase 2), which
-		inflates client p95 and p99.
+		The Mac was under background load during measurement (load average 11 to 13 in Phase 1, 6 to 15 in
+		Phase 2), which inflates client p95 and p99 tail latencies.
 	</p>
 
 	<h2 id="encoders">Encoder latency</h2>
@@ -311,8 +311,8 @@ PLANCK_TRACE_CLIENT=client.csv planck-client -headless -connect host:41001 -dura
 		</table>
 	</Table>
 	<Callout kind="caveat">
-		Intel oneVPL encode latency is not measured in the repo. The UHD 770 loads the oneVPL runtime
-		(API 2.8) and opens a session; no encode timing has been written down, so this page shows none.
+		Intel oneVPL encode latency has not been benchmarked yet. The UHD 770 loads the oneVPL runtime
+		(API 2.8) and opens an encode session, so it is listed here without timing data.
 	</Callout>
 
 	<h2 id="slices">Slices and split encode</h2>
@@ -363,9 +363,9 @@ PLANCK_TRACE_CLIENT=client.csv planck-client -headless -connect host:41001 -dura
 		</table>
 	</Table>
 	<Callout kind="note">
-		Split encode costs bits: frames are about a third larger at p50 and up to 75% larger at p95. The
-		host turns it on by default only at 1440p and above, or at 1080p from 200 fps, on the LAN, without
-		slices (<code>-split auto</code>).
+		Split encode increases bitrate: frames are roughly one third larger at p50 and up to 75% larger at
+		p95. By default (<code>-split auto</code>), the host enables it only at 1440p and above, or at
+		1080p from 200 fps upward, on a LAN with slicing off.
 	</Callout>
 
 	<h2 id="pipeline">Pipeline stages</h2>
@@ -393,9 +393,9 @@ PLANCK_TRACE_CLIENT=client.csv planck-client -headless -connect host:41001 -dura
 		</table>
 	</Table>
 	<Callout kind="warning">
-		The 3.08 ms end-to-end figure stops at the client's decoded picture, from the host compositor's
-		present. It leaves out drawing and the screen, so do not compare it with the
-		<a href="#glass">12.41 ms to the screen</a> above.
+		The 3.08 ms end-to-end figure measures from host compositor present to the client's decoded frame.
+		It excludes client rendering and display scanout, so do not compare it directly with the{' '}
+		<a href="#glass">12.41 ms frame-to-screen result</a> above.
 	</Callout>
 
 	<h2 id="transport">Transport paths</h2>
@@ -454,31 +454,32 @@ PLANCK_TRACE_CLIENT=client.csv planck-client -headless -connect host:41001 -dura
 		</table>
 	</Table>
 	<Callout kind="caveat">
-		Tailscale DERP relay was never measured: every Tailscale number here is a direct WireGuard path.
-		<code>ratectl</code> carries an 8 Mbps relay cap, but no code path classifies a link as a relay, so
-		it is unreachable; the relay ceiling in use is 20 Mbps.
+		Tailscale DERP relays have not been benchmarked; every Tailscale figure here reflects a direct
+		WireGuard path. <code>ratectl</code> defines an 8 Mbps relay cap, but no code path classifies a
+		link as relayed, leaving 20 Mbps as the active relay ceiling.
 	</Callout>
 
 	<h2 id="input-latency">Input latency</h2>
 	<p>
-		Input travels one way, from the client's timestamp to the host's handler. At 1080p120 on the LAN,
-		Phase 2 measured 174 µs p50, 357 µs p95 and 815 µs p99; with real AMF capture at 60 Hz, 227 µs p50
-		and 406 µs p99 (bigboi to M5 Pro, <code>docs/perf/phase2-results.md:33–39</code>).
+		Input latency is measured one way from the client timestamp to the host handler. At 1080p120 on
+		wired LAN, Phase 2 measured 174 µs p50, 357 µs p95, and 815 µs p99; with real AMF capture at 60 Hz,
+		it measured 227 µs p50 and 406 µs p99 (bigboi to M5 Pro,{' '}
+		<code>docs/perf/phase2-results.md:33–39</code>).
 	</p>
 
 	<h2 id="reproduce">Reproduce</h2>
-	<p>Encoder numbers come from the Phase 0 spike, built from the repo:</p>
+	<p>Build and run the Phase 0 spike to reproduce encoder timings:</p>
 	<CodeBlock code={spike2} lang="sh" caption="cmd/planck-spike2" what="encoder spike commands" />
-	<p>Transport numbers come from the spike 3 sender and receiver:</p>
+	<p>Build and run the spike 3 sender and receiver for transport numbers:</p>
 	<CodeBlock code={spike3} lang="sh" caption="cmd/spike-transport" what="transport spike commands" />
 	<p>
-		Live tests are skipped unless their variable is set. They need a GPU, and never capture the
-		screen or inject input:
+		Live hardware tests are skipped unless explicitly enabled. They require a GPU and do not capture
+		the desktop or inject input:
 	</p>
 	<CodeBlock code={live} lang="sh" caption="live tests and traces" what="live test and trace commands" />
 	<p>
 		On Windows, <code>PLANCK_TIMER_REPORT=1 go test -run TimerJitterReport -v ./pkg/transport</code>
-		reports wait accuracy. The headless client prints a JSON summary of any session with
+		measures sleep and timer jitter. The headless client outputs a JSON summary for any session with{' '}
 		<code>-headless -json</code>; see <a href="/docs/configuration#client-flags">client flags</a>.
 	</p>
 </Docs>

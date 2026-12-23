@@ -13,7 +13,7 @@ const slowest = Math.max(...ENCODERS.map((e) => e.ms ?? 0));
 					{e.api}, {e.part}
 				</span>
 				{e.ms === null ? (
-					<span class="encoders__none">Supported, not measured yet</span>
+					<span class="encoders__none">Supported (not yet benchmarked)</span>
 				) : (
 					<>
 						<span class="encoders__bar" aria-hidden="true" />
