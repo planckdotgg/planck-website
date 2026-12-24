@@ -73,6 +73,14 @@ const graph = jsonLd.length
 		<meta name="twitter:image" content={image} />
 		<meta name="twitter:image:alt" content={ogAlt} />
 		{graph && <script type="application/ld+json" set:html={graph} />}
+		{isProduction(Astro.site) && (
+			<script
+				is:inline
+				defer
+				src="https://cloud.umami.is/script.js"
+				data-website-id="c45772cb-e428-426d-a901-d34119cf17d3"
+			/>
+		)}
 	</head>
 	<body>
 		<a class="skip" href="#main">Skip to content</a>
