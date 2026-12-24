@@ -1,69 +1,55 @@
 import { describe, expect, test } from 'bun:test';
-import {
-	advance,
-	cover,
-	describeDelay,
-	drawnTime,
-	MAX_MS,
-	pickFrame,
-	RING,
-	sliderMs,
-} from './delay';
+import { describeDelay, MAX_MS, PLANCK_MS, sampleAt } from './delay';
 
-const f = 1 / 60;
+describe('reticle history', () => {
+	const history = [
+		{ time: 0, x: 0, y: 20 },
+		{ time: 100, x: 200, y: 0 },
+		{ time: 160, x: 80, y: 60 },
+		{ time: 200, x: 120, y: 60 },
+	];
 
-describe('delay demo', () => {
-	test('the slider has a stop on the measured figure', () => {
-		expect(sliderMs(12)).toBe(12.4);
-		expect(sliderMs(13)).toBe(13);
-		expect(describeDelay(12.4)).toBe('Measured on Planck');
-		expect(describeDelay(0)).toBe('Same frame on both');
-		expect(describeDelay(17)).toBe('1 frame behind at 60 fps');
-		expect(describeDelay(100)).toBe('6 frames behind at 60 fps');
+	test('12.4 ms falls between two 60 Hz positions, not on either frame', () => {
+		const now = 1000 / 60;
+		const point = sampleAt(
+			[
+				{ time: 0, x: 0, y: 100 },
+				{ time: now, x: now, y: 100 - 2 * now },
+			],
+			now - PLANCK_MS,
+		);
+		expect(point?.x).toBeCloseTo(now - 12.4, 8);
+		expect(point?.y).toBeCloseTo(100 - 2 * (now - 12.4), 8);
 	});
 
-	test('12.4 ms draws as one whole frame of delay, never as none', () => {
-		const times = [0, f, 2 * f, 3 * f];
-		expect(pickFrame(times, 3 * f, 12.4)).toBe(2);
-		expect(pickFrame(times, 3 * f, 0)).toBe(3);
+	test.each([
+		[0, 120, 60],
+		[50, 100, 50],
+		[100, 200, 0],
+		[120, 160, 4],
+		[MAX_MS, 0, 20],
+	])('%d ms on an uneven path', (ms, x, y) => {
+		expect(sampleAt(history, 200 - ms)).toMatchObject({ x, y });
 	});
 
-	test('the ring holds the longest delay', () => {
-		const times = Array.from({ length: RING }, (_, i) => i * f);
-		const now = (RING - 1) * f;
-		expect(now * 1000).toBeGreaterThanOrEqual(MAX_MS - 0.001);
-		expect(pickFrame(times, now, MAX_MS)).toBe(0);
+	test('clamps outside the recorded interval', () => {
+		expect(sampleAt(history, -1)).toEqual(history[0]);
+		expect(sampleAt(history, 201)).toEqual(history.at(-1));
 	});
-
-	test('an empty ring has no frame', () => {
-		expect(pickFrame([undefined, undefined], 1, 100)).toBe(-1);
+	test('empty and single-point histories', () => {
+		expect(sampleAt([], 1)).toBeUndefined();
+		const only = history.slice(0, 1);
+		expect(sampleAt(only, -100)).toEqual(only[0]);
+		expect(sampleAt(only, 100)).toEqual(only[0]);
 	});
-
-	test('the clock keeps running when the clip loops', () => {
-		expect(advance(5, null, 0)).toBe(5);
-		expect(advance(5, 1, 1 + f)).toBeCloseTo(5 + f);
-		expect(advance(5, 8.9, 0)).toBeCloseTo(5 + f);
-	});
-
-	test('cover fills the box and keeps the aspect ratio', () => {
-		const wide = cover(1280, 720, 1440, 480);
-		expect(wide.sw).toBeCloseTo(1280);
-		expect(wide.sh).toBeCloseTo(1280 / 3);
-		expect(wide.sy * 2 + wide.sh).toBeCloseTo(720);
-		const tall = cover(1280, 720, 390, 400);
-		expect(tall.sh).toBeCloseTo(720);
-		expect(tall.sw / tall.sh).toBeCloseTo(390 / 400);
+	test('prefers the last input at the same timestamp', () => {
+		const latest = { time: 200, x: 7, y: 8 };
+		expect(sampleAt([...history, latest], 200)).toEqual(latest);
 	});
 });
 
-describe('the time of a drawn picture', () => {
-	test('is the frame the callback names', () => {
-		expect(drawnTime(1.1, 1.108)).toBe(1.1);
-	});
-	test('is where the video has got to when the callback ran late', () => {
-		expect(drawnTime(1.1, 1.25)).toBe(1.25);
-	});
-	test('stays with the frame when the clip has just looped', () => {
-		expect(drawnTime(8.93, 0.01)).toBe(8.93);
-	});
+test('only the measured delay gets the Planck label', () => {
+	expect(describeDelay(12.4)).toBe('Measured on Planck');
+	expect(describeDelay(0)).toBe('No added delay');
+	for (const ms of [0.1, 12, 12.5, 50, 120, 200]) expect(describeDelay(ms)).toBe('Simulated delay');
 });

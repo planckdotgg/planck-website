@@ -1,14 +1,9 @@
 ---
-/**
- * The hero's proof: footage a Mac received from a PC over Planck, cut into bands. Every other
- * band shows the picture late by the time on the slider, so the delay is something you see.
- * Without a script it is a still picture with its caption.
- */
 import { getImage } from 'astro:assets';
 import poster from '../assets/footage/poster.webp';
 import small from '../assets/footage/streamed-480.mp4?url';
 import large from '../assets/footage/streamed-720.mp4?url';
-import { MAX_MS, PLANCK_MS, PLANCK_STOP } from '../lib/delay';
+import { MAX_MS, PLANCK_MS } from '../lib/delay';
 
 const widths = [640, 960, 1440, 1920];
 const still = await getImage({ src: poster, widths, sizes: '100vw', format: 'webp', quality: 72 });
@@ -21,21 +16,25 @@ const still = await getImage({ src: poster, widths, sizes: '100vw', format: 'web
 			<b>PC-to-Mac latency</b>
 			<span data-says>Measured on Planck</span>
 		</label>
-		<div class="delay__slide" style={`--at:${PLANCK_STOP / MAX_MS}`}>
+		<div class="delay__slide" style={`--at:${PLANCK_MS / MAX_MS}`}>
 			<input
 				id="delay-range"
 				class="slider"
 				type="range"
 				min="0"
 				max={MAX_MS}
-				step="1"
-				value={PLANCK_STOP}
+				step="0.1"
+				value={PLANCK_MS}
 				disabled
 				data-range
 			/>
 		</div>
 		<div class="delay__buttons">
-			<button type="button" data-reset hidden>Reset to {PLANCK_MS} ms</button>
+			{[PLANCK_MS, 50, 120].map((ms) => (
+				<button type="button" data-preset={ms} aria-pressed={ms === PLANCK_MS} hidden>
+					{ms} ms{ms === PLANCK_MS && ' Planck'}
+				</button>
+			))}
 			<button type="button" data-toggle hidden>Play</button>
 		</div>
 	</div>
@@ -51,8 +50,7 @@ const still = await getImage({ src: poster, widths, sizes: '100vw', format: 'web
 		/>
 		<video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" data-video></video>
 		<canvas aria-hidden="true" data-canvas></canvas>
-		<p class="delay__tag delay__tag--pc" aria-hidden="true">PC</p>
-		<p class="delay__tag delay__tag--mac" aria-hidden="true">Mac</p>
+		<p class="delay__hint" hidden data-hint>Move or click to feel the delay</p>
 	</div>
 </div>
 
@@ -61,20 +59,17 @@ const still = await getImage({ src: poster, widths, sizes: '100vw', format: 'web
 </script>
 
 <style>
-	.delay {
-		--bands: 10;
-	}
 	.delay__bar {
 		display: grid;
-		grid-template-columns: auto auto minmax(200px, 1fr) auto;
+		grid-template-columns: auto auto minmax(120px, 1fr) auto;
 		align-items: center;
-		gap: 12px 32px;
+		gap: 12px 20px;
 		min-height: 84px;
 		padding: 14px var(--pad);
 		border-block: 1px solid var(--border);
 	}
 	.delay__read {
-		min-width: 6.4ch;
+		min-width: 7.8ch;
 		font-size: 34px;
 		font-weight: 500;
 		line-height: 44px;
@@ -84,7 +79,7 @@ const still = await getImage({ src: poster, widths, sizes: '100vw', format: 'web
 	}
 	.delay__label {
 		display: grid;
-		min-width: 232px;
+		min-width: 154px;
 		font-size: 15px;
 		line-height: 22px;
 		color: var(--text-2);
@@ -109,17 +104,27 @@ const still = await getImage({ src: poster, widths, sizes: '100vw', format: 'web
 	}
 	.delay__buttons {
 		display: flex;
-		justify-content: flex-end;
-		gap: 20px;
-		min-width: 176px;
+		gap: 8px;
 	}
 	.delay__buttons button {
-		min-height: 32px;
-		font-size: 15px;
-		font-weight: 600;
-		text-decoration: underline;
-		text-decoration-color: var(--control-edge);
-		text-underline-offset: 5px;
+		min-height: 36px;
+		padding: 0 10px;
+		border: 1px solid var(--control-edge);
+		font: 500 12px var(--font-mono);
+		white-space: nowrap;
+	}
+	.delay__buttons [aria-pressed="true"] {
+		color: var(--accent);
+		border-color: currentColor;
+		background: var(--raised);
+	}
+	.delay__buttons [data-toggle] {
+		min-width: 68px;
+	}
+	@media (hover: hover) {
+		.delay__buttons button:hover {
+			background: var(--hover);
+		}
 	}
 	.delay__stage {
 		position: relative;
@@ -134,40 +139,33 @@ const still = await getImage({ src: poster, widths, sizes: '100vw', format: 'web
 		height: 100%;
 		object-fit: cover;
 	}
-	.delay__stage > :is(video, canvas) {
+	.delay:not([data-live]) video {
 		visibility: hidden;
 	}
-	.delay[data-live] .delay__stage > :is(video, canvas) {
-		visibility: visible;
+	.delay[data-ready] canvas {
+		cursor: none;
+		touch-action: none;
 	}
-	/* Names the first two bands: the PC's picture, then the Mac's. */
-	.delay__tag {
+	.delay__hint {
 		position: absolute;
-		left: 0;
-		display: none;
-		align-items: center;
-		height: calc(100% / var(--bands));
-		padding: 0 14px 0 var(--gutter);
+		bottom: 20px;
+		left: 50%;
+		transform: translateX(-50%);
+		padding: 8px 12px;
 		background: var(--ground);
-		font-size: 14px;
-		font-weight: 600;
-		line-height: 20px;
+		color: var(--text);
+		font: 500 11px var(--font-mono);
+		white-space: nowrap;
+		pointer-events: none;
 	}
-	.delay[data-live] .delay__tag {
-		display: flex;
+	@media (prefers-reduced-motion: no-preference) {
+		.delay__hint { transition: opacity 180ms; }
 	}
-	.delay__tag--pc {
-		top: 0;
-	}
-	.delay__tag--mac {
-		top: calc(100% / var(--bands));
-		background: var(--accent);
-		color: var(--on-accent);
-	}
+	.delay[data-used] .delay__hint { opacity: 0; }
 	@media (max-width: 960px) {
 		.delay__bar {
 			grid-template-columns: auto 1fr;
-			gap: 8px 20px;
+			gap: 8px 12px;
 		}
 		.delay__slide {
 			grid-column: 1 / -1;
@@ -177,11 +175,16 @@ const still = await getImage({ src: poster, widths, sizes: '100vw', format: 'web
 		}
 		.delay__buttons {
 			grid-column: 1 / -1;
-			justify-content: flex-start;
-			min-height: 32px;
+			flex-wrap: wrap;
 		}
 		.delay__stage {
 			height: clamp(280px, 52vh, 620px);
 		}
+	}
+	@media (max-width: 480px) {
+		.delay__read { font-size: 24px; }
+		.delay__buttons { gap: 4px; }
+		.delay__buttons button { font-size: 11px; padding: 0 2px; flex: auto; }
+		.delay__buttons [data-toggle] { min-width: 46px; }
 	}
 </style>
